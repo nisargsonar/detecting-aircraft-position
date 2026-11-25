@@ -1,0 +1,110 @@
+full_resnet50 (resnet50, 4 kp) on full_bing: 7648 runways with a detector box
+IN_ODD n=6619 medians: {'corner_px': 1.01, 'pos4': 268.58, 'yolo_corner_px': 1.37, 'yolo_pos': 324.86}
+full_resnet50 (resnet50, 4 kp) on full_xplane: 12375 runways with a detector box
+IN_ODD n=11299 medians: {'corner_px': 1.37, 'pos4': 192.67, 'yolo_corner_px': 1.69, 'yolo_pos': 294.82}
+full_resnet50 (resnet50, 4 kp) on full_arcgis: 9726 runways with a detector box
+IN_ODD n=8368 medians: {'corner_px': 0.99, 'pos4': 246.16, 'yolo_corner_px': 1.32, 'yolo_pos': 323.68}
+full_resnet50 (resnet50, 4 kp) on full_ges: 10372 runways with a detector box
+IN_ODD n=9571 medians: {'corner_px': 1.0, 'pos4': 285.0, 'yolo_corner_px': 1.28, 'yolo_pos': 313.98}
+full_resnet50 (resnet50, 4 kp) on full_flsim: 12393 runways with a detector box
+IN_ODD n=11334 medians: {'corner_px': 1.4, 'pos4': 262.66}
+full_dinov2 (dinov2_vits14, 4 kp) on full_bing: 7648 runways with a detector box
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:52: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:34: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:41: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+IN_ODD n=6619 medians: {'corner_px': 1.04, 'pos4': 297.58, 'yolo_corner_px': 1.37, 'yolo_pos': 324.86}
+full_dinov2 (dinov2_vits14, 4 kp) on full_xplane: 12375 runways with a detector box
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:52: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:34: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:41: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+IN_ODD n=11299 medians: {'corner_px': 1.37, 'pos4': 199.44, 'yolo_corner_px': 1.69, 'yolo_pos': 294.82}
+full_dinov2 (dinov2_vits14, 4 kp) on full_arcgis: 9726 runways with a detector box
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:52: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:34: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:41: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+IN_ODD n=8368 medians: {'corner_px': 1.0, 'pos4': 270.01, 'yolo_corner_px': 1.32, 'yolo_pos': 323.68}
+full_dinov2 (dinov2_vits14, 4 kp) on full_ges: 10372 runways with a detector box
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:52: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:34: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:41: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+IN_ODD n=9571 medians: {'corner_px': 1.03, 'pos4': 292.02, 'yolo_corner_px': 1.28, 'yolo_pos': 313.98}
+full_dinov2 (dinov2_vits14, 4 kp) on full_flsim: 12393 runways with a detector box
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:52: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:34: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:41: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+IN_ODD n=11334 medians: {'corner_px': 1.29, 'pos4': 226.98}
+runA (resnet50, 16 kp) on full_bing: 7648 runways with a detector box
+IN_ODD n=6619 medians: {'corner_px': 1.07, 'pos4': 283.27, 'pos16': 280.95, 'yolo_corner_px': 1.37, 'yolo_pos': 324.86}
+runA (resnet50, 16 kp) on full_xplane: 12375 runways with a detector box
+IN_ODD n=11299 medians: {'corner_px': 1.41, 'pos4': 199.16, 'pos16': 185.53, 'yolo_corner_px': 1.69, 'yolo_pos': 294.82}
+runA (resnet50, 16 kp) on full_arcgis: 9726 runways with a detector box
+IN_ODD n=8368 medians: {'corner_px': 1.06, 'pos4': 283.96, 'pos16': 296.71, 'yolo_corner_px': 1.32, 'yolo_pos': 323.68}
+runA (resnet50, 16 kp) on full_ges: 10372 runways with a detector box
+IN_ODD n=9571 medians: {'corner_px': 1.43, 'pos4': 340.2, 'pos16': 366.05, 'yolo_corner_px': 1.28, 'yolo_pos': 313.98}
+runA (resnet50, 16 kp) on full_flsim: 12393 runways with a detector box
+IN_ODD n=11334 medians: {'corner_px': 1.5, 'pos4': 355.24, 'pos16': 381.2}
+resnet50_bing (resnet50, 4 kp) on full_bing: 7648 runways with a detector box
+IN_ODD n=6619 medians: {'corner_px': 1.13, 'pos4': 311.94, 'yolo_corner_px': 1.37, 'yolo_pos': 324.86}
+resnet50_bing (resnet50, 4 kp) on full_xplane: 12375 runways with a detector box
+IN_ODD n=11299 medians: {'corner_px': 1.9, 'pos4': 384.92, 'yolo_corner_px': 1.69, 'yolo_pos': 294.82}
+resnet50_bing (resnet50, 4 kp) on full_arcgis: 9726 runways with a detector box
+IN_ODD n=8368 medians: {'corner_px': 1.13, 'pos4': 311.28, 'yolo_corner_px': 1.32, 'yolo_pos': 323.68}
+resnet50_bing (resnet50, 4 kp) on full_ges: 10372 runways with a detector box
+IN_ODD n=9571 medians: {'corner_px': 1.59, 'pos4': 394.53, 'yolo_corner_px': 1.28, 'yolo_pos': 313.98}
+resnet50_bing (resnet50, 4 kp) on full_flsim: 12393 runways with a detector box
+IN_ODD n=11334 medians: {'corner_px': 1.45, 'pos4': 343.11}
+dinov2_bing (dinov2_vits14, 4 kp) on full_bing: 7648 runways with a detector box
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:52: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:34: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:41: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+IN_ODD n=6619 medians: {'corner_px': 1.14, 'pos4': 320.29, 'yolo_corner_px': 1.37, 'yolo_pos': 324.86}
+dinov2_bing (dinov2_vits14, 4 kp) on full_xplane: 12375 runways with a detector box
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:52: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:34: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:41: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+IN_ODD n=11299 medians: {'corner_px': 1.79, 'pos4': 372.27, 'yolo_corner_px': 1.69, 'yolo_pos': 294.82}
+dinov2_bing (dinov2_vits14, 4 kp) on full_arcgis: 9726 runways with a detector box
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:52: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:34: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:41: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+IN_ODD n=8368 medians: {'corner_px': 1.1, 'pos4': 291.25, 'yolo_corner_px': 1.32, 'yolo_pos': 323.68}
+dinov2_bing (dinov2_vits14, 4 kp) on full_ges: 10372 runways with a detector box
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:52: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:34: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:41: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+IN_ODD n=9571 medians: {'corner_px': 1.44, 'pos4': 360.79, 'yolo_corner_px': 1.28, 'yolo_pos': 313.98}
+dinov2_bing (dinov2_vits14, 4 kp) on full_flsim: 12393 runways with a detector box
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:52: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:34: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:41: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+IN_ODD n=11334 medians: {'corner_px': 1.29, 'pos4': 282.31}

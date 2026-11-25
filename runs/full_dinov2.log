@@ -1,0 +1,14 @@
+dinov2_vits14 n_kp=4 data=full4: train labels 46283  val labels 5614
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:52: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:34: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/Users/nisargsonar/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:41: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+{"epoch": 1, "train_loss": 2.006296364309712, "val_loss": 1.484325740825046, "val_corner_px_median": 1.176162600517273, "val_corner_px_mean": 1.4813109636306763, "sec": 14311.89545083046}
+{"epoch": 2, "train_loss": 1.2122510592472504, "val_loss": 1.3995073681527919, "val_corner_px_median": 1.0791062116622925, "val_corner_px_mean": 1.3808609247207642, "sec": 2654.518839120865}
+{"epoch": 3, "train_loss": 1.0680609795974663, "val_loss": 1.3956826369870792, "val_corner_px_median": 1.1168060302734375, "val_corner_px_mean": 1.3851364850997925, "sec": 2640.644674062729}
+{"epoch": 4, "train_loss": 0.9458579766057834, "val_loss": 1.312656530263749, "val_corner_px_median": 1.0198442935943604, "val_corner_px_mean": 1.2949963808059692, "sec": 2648.922572851181}
+{"epoch": 5, "train_loss": 0.8564547814356671, "val_loss": 1.2996188036420129, "val_corner_px_median": 1.0202538967132568, "val_corner_px_mean": 1.2872974872589111, "sec": 20244.894953012466}
+{"epoch": 6, "train_loss": 0.8034541604429855, "val_loss": 1.3014537126503207, "val_corner_px_median": 1.0213954448699951, "val_corner_px_mean": 1.2856587171554565, "sec": 2798.2174446582794}
+best val median corner error (px, full image): 1.02

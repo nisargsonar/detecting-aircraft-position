@@ -1,0 +1,35 @@
+11-24 14:20 train/val download complete: 11-24 12:50 train_bingmaps 7983 new 0 cached 7983 failed 0 11-24 13:07 train_xplane 12255 new 6255 cached 6000 failed 0 11-24 13:35 train_arcgis 9140 new 9140 cached 0 failed 0 11-24 14:10 train_ges 10533 new 10533 cached 0 failed 0 11-24 14:11 val_bingmaps 1032 new 432 cached 600 failed 0 11-24 14:12 val_xplane 1121 new 321 cached 800 failed 0 11-24 14:15 val_arcgis 1110 new 1110 cached 0 failed 0 11-24 14:19 val_ges 1190 new 1190 cached 0 failed 0 
+11-24 14:20 start full_resnet50
+11-24 19:54 restart: Mac slept on low battery 16:46-19:35; resuming full_resnet50 from epoch 3 checkpoint
+11-24 19:54 train/val download complete: 11-24 12:50 train_bingmaps 7983 new 0 cached 7983 failed 0 11-24 13:07 train_xplane 12255 new 6255 cached 6000 failed 0 11-24 13:35 train_arcgis 9140 new 9140 cached 0 failed 0 11-24 14:10 train_ges 10533 new 10533 cached 0 failed 0 11-24 14:11 val_bingmaps 1032 new 432 cached 600 failed 0 11-24 14:12 val_xplane 1121 new 321 cached 800 failed 0 11-24 14:15 val_arcgis 1110 new 1110 cached 0 failed 0 11-24 14:19 val_ges 1190 new 1190 cached 0 failed 0 
+11-24 19:54 start full_resnet50
+11-24 22:01 full_resnet50 exit 0 : best val median corner error (px, full image): 1.07
+11-24 22:01 start full_dinov2
+11-25 10:36 full_dinov2 exit 0 : best val median corner error (px, full image): 1.02
+11-25 10:36 test download complete
+11-25 10:39 eval full_resnet50 full_bing exit 0 : IN_ODD n=6619 medians: {'corner_px': 1.01, 'pos4': 268.58, 'yolo_corner_px': 1.37, 'yolo_pos': 324.86}
+11-25 10:43 eval full_resnet50 full_xplane exit 0 : IN_ODD n=11299 medians: {'corner_px': 1.37, 'pos4': 192.67, 'yolo_corner_px': 1.69, 'yolo_pos': 294.82}
+11-25 10:47 eval full_resnet50 full_arcgis exit 0 : IN_ODD n=8368 medians: {'corner_px': 0.99, 'pos4': 246.16, 'yolo_corner_px': 1.32, 'yolo_pos': 323.68}
+11-25 10:50 eval full_resnet50 full_ges exit 0 : IN_ODD n=9571 medians: {'corner_px': 1.0, 'pos4': 285.0, 'yolo_corner_px': 1.28, 'yolo_pos': 313.98}
+11-25 10:54 eval full_resnet50 full_flsim exit 0 : IN_ODD n=11334 medians: {'corner_px': 1.4, 'pos4': 262.66}
+11-25 10:57 eval full_dinov2 full_bing exit 0 : IN_ODD n=6619 medians: {'corner_px': 1.04, 'pos4': 297.58, 'yolo_corner_px': 1.37, 'yolo_pos': 324.86}
+11-25 11:02 eval full_dinov2 full_xplane exit 0 : IN_ODD n=11299 medians: {'corner_px': 1.37, 'pos4': 199.44, 'yolo_corner_px': 1.69, 'yolo_pos': 294.82}
+11-25 11:06 eval full_dinov2 full_arcgis exit 0 : IN_ODD n=8368 medians: {'corner_px': 1.0, 'pos4': 270.01, 'yolo_corner_px': 1.32, 'yolo_pos': 323.68}
+11-25 11:10 eval full_dinov2 full_ges exit 0 : IN_ODD n=9571 medians: {'corner_px': 1.03, 'pos4': 292.02, 'yolo_corner_px': 1.28, 'yolo_pos': 313.98}
+11-25 11:14 eval full_dinov2 full_flsim exit 0 : IN_ODD n=11334 medians: {'corner_px': 1.29, 'pos4': 226.98}
+11-25 11:17 eval runA full_bing exit 0 : IN_ODD n=6619 medians: {'corner_px': 1.07, 'pos4': 283.27, 'pos16': 280.95, 'yolo_corner_px': 1.37, 'yolo_pos': 324.86}
+11-25 11:21 eval runA full_xplane exit 0 : IN_ODD n=11299 medians: {'corner_px': 1.41, 'pos4': 199.16, 'pos16': 185.53, 'yolo_corner_px': 1.69, 'yolo_pos': 294.82}
+11-25 11:25 eval runA full_arcgis exit 0 : IN_ODD n=8368 medians: {'corner_px': 1.06, 'pos4': 283.96, 'pos16': 296.71, 'yolo_corner_px': 1.32, 'yolo_pos': 323.68}
+11-25 11:29 eval runA full_ges exit 0 : IN_ODD n=9571 medians: {'corner_px': 1.43, 'pos4': 340.2, 'pos16': 366.05, 'yolo_corner_px': 1.28, 'yolo_pos': 313.98}
+11-25 11:33 eval runA full_flsim exit 0 : IN_ODD n=11334 medians: {'corner_px': 1.5, 'pos4': 355.24, 'pos16': 381.2}
+11-25 11:36 eval resnet50_bing full_bing exit 0 : IN_ODD n=6619 medians: {'corner_px': 1.13, 'pos4': 311.94, 'yolo_corner_px': 1.37, 'yolo_pos': 324.86}
+11-25 11:40 eval resnet50_bing full_xplane exit 0 : IN_ODD n=11299 medians: {'corner_px': 1.9, 'pos4': 384.92, 'yolo_corner_px': 1.69, 'yolo_pos': 294.82}
+11-25 11:43 eval resnet50_bing full_arcgis exit 0 : IN_ODD n=8368 medians: {'corner_px': 1.13, 'pos4': 311.28, 'yolo_corner_px': 1.32, 'yolo_pos': 323.68}
+11-25 11:47 eval resnet50_bing full_ges exit 0 : IN_ODD n=9571 medians: {'corner_px': 1.59, 'pos4': 394.53, 'yolo_corner_px': 1.28, 'yolo_pos': 313.98}
+11-25 11:51 eval resnet50_bing full_flsim exit 0 : IN_ODD n=11334 medians: {'corner_px': 1.45, 'pos4': 343.11}
+11-25 11:54 eval dinov2_bing full_bing exit 0 : IN_ODD n=6619 medians: {'corner_px': 1.14, 'pos4': 320.29, 'yolo_corner_px': 1.37, 'yolo_pos': 324.86}
+11-25 11:59 eval dinov2_bing full_xplane exit 0 : IN_ODD n=11299 medians: {'corner_px': 1.79, 'pos4': 372.27, 'yolo_corner_px': 1.69, 'yolo_pos': 294.82}
+11-25 12:03 eval dinov2_bing full_arcgis exit 0 : IN_ODD n=8368 medians: {'corner_px': 1.1, 'pos4': 291.25, 'yolo_corner_px': 1.32, 'yolo_pos': 323.68}
+11-25 12:07 eval dinov2_bing full_ges exit 0 : IN_ODD n=9571 medians: {'corner_px': 1.44, 'pos4': 360.79, 'yolo_corner_px': 1.28, 'yolo_pos': 313.98}
+11-25 12:12 eval dinov2_bing full_flsim exit 0 : IN_ODD n=11334 medians: {'corner_px': 1.29, 'pos4': 282.31}
+11-25 12:12 all done

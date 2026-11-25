@@ -22,7 +22,12 @@ from lard_geom import load_labels, DATA, RunwayFrame, corners_of  # noqa: E402
 import eval_yolov8pose as B  # noqa: E402
 
 TESTS = {'bing662': ('bingmaps', 'BingMaps', 'bing_test_rest'), 'bing_all': ('bingmaps', 'BingMaps', 'bing_test_rest'),
-         'flsim': ('flsim', 'FLSim', 'flsim_test'), 'xplane': ('xplane', 'XPlane', 'xplane_test')}
+         'flsim': ('flsim', 'FLSim', 'flsim_test'), 'xplane': ('xplane', 'XPlane', 'xplane_test'),
+         # whole LARD V2 test split per renderer (split_full.json); Flight Simulator = held-out renderer
+         'full_bing': ('bingmaps', 'BingMaps', 'test_bingmaps'), 'full_xplane': ('xplane', 'XPlane', 'test_xplane'),
+         'full_arcgis': ('arcgis', 'ArcGIS', 'test_arcgis'), 'full_ges': ('ges', 'GES', 'test_ges'),
+         'full_flsim': ('flsim', 'FLSim', 'test_flsim')}
+YOLO_TESTS = {'bing662', 'bing_all', 'full_bing', 'full_xplane', 'full_arcgis', 'full_ges'}   # never Flight Simulator
 
 
 def pnp(args):
@@ -47,7 +52,7 @@ def main():
     meta = meta if isinstance(meta, dict) else {'backbone': 'resnet50', 'n_kp': 4}          # Nov 5 run stored a bare list
     backbone, n_kp = meta.get('backbone', 'resnet50'), meta.get('n_kp', 4)
     src, suf, key = TESTS[a.test]
-    imgs = set(json.load(open(os.path.join(DATA, 'split_multi.json')))[key])
+    imgs = set(json.load(open(os.path.join(DATA, 'split_full.json' if a.test.startswith('full_') else 'split_multi.json')))[key])
     lab = load_labels(src, 'test').dropna(subset=['lat'])
     lab = lab[lab.image.isin(imgs) & lab.image.map(lambda p: os.path.exists(os.path.join(DATA, p)))]
     if a.test == 'bing662':                                                     # exactly the Nov 6 runway set
@@ -80,7 +85,7 @@ def main():
         d = dict(stem=r['stem'], runway=r['runway'], airport=r['airport'], image_path=r['image'], odd=r['runway_in_cone'],
                  along_km=r['along_track_distance'] * 1.852, corner_px=float(np.linalg.norm(pred[i, :4] - gt, axis=1).mean()),
                  pred_xy=json.dumps(pred[i].round(2).tolist()), gt_xy=json.dumps(gt.round(2).tolist()), **e)
-        if src == 'bingmaps':                                                   # YOLO keypoints, same runway + box
+        if a.test in YOLO_TESTS:                                                # YOLO keypoints, same runway + box
             yk = np.asarray(r['yolo_kp']); fr = RunwayFrame(src, r)
             ye = fr.errors(yk)
             d.update(yolo_corner_px=float(np.linalg.norm(yk - gt, axis=1).mean()), yolo_xy=json.dumps(yk.round(2).tolist()),
@@ -89,7 +94,7 @@ def main():
     df = pd.DataFrame(out)
     df.to_csv(os.path.join(rdir, f'eval_{a.test}.csv'), index=False)
     i = df[df.odd == 'IN_ODD']
-    cols = ['corner_px', 'pos4'] + ([f'pos{n_kp}'] if n_kp > 4 else []) + (['yolo_corner_px', 'yolo_pos'] if src == 'bingmaps' else [])
+    cols = ['corner_px', 'pos4'] + ([f'pos{n_kp}'] if n_kp > 4 else []) + (['yolo_corner_px', 'yolo_pos'] if a.test in YOLO_TESTS else [])
     print(f'IN_ODD n={len(i)} medians:', i[cols].median().round(2).to_dict(), flush=True)
 
 

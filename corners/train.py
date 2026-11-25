@@ -47,6 +47,17 @@ def multi_rows(renderers=('bingmaps', 'xplane')):
     return tr, va
 
 
+def full_rows():
+    """Whole LARD V2 train split of the 4 training renderers (split_full.json; Flight Simulator held out).
+    Training needs only the corners, so rows without an aircraft position are kept. Only images on disk."""
+    sp = json.load(open(os.path.join(DATA, 'split_full.json')))
+    tr, va = [], []
+    for r in sp['train_renderers']:
+        lab = load_labels(r, 'train')
+        tr += rows_for(sp[f'train_{r}'], lab); va += rows_for(sp[f'val_{r}'], lab)
+    return tr, va
+
+
 def deadline_ts(hhmm):
     if not hhmm: return None
     now = datetime.datetime.now(); h, m = map(int, hhmm.split(':'))
@@ -61,10 +72,10 @@ def main():
     ap.add_argument('--epochs', type=int, default=10); ap.add_argument('--bs', type=int, default=32)
     ap.add_argument('--lr', type=float, default=1e-3); ap.add_argument('--backbone-lr', type=float, default=None)
     ap.add_argument('--deadline', default=None, help='HH:MM; do not start an epoch that would end after this')
-    ap.add_argument('--n-kp', type=int, default=4); ap.add_argument('--data', default='bing_subset', choices=['bing_subset', 'bing_xplane'])
+    ap.add_argument('--n-kp', type=int, default=4); ap.add_argument('--data', default='bing_subset', choices=['bing_subset', 'bing_xplane', 'full4'])
     a = ap.parse_args()
     out = os.path.join(PROJ, 'runs', a.out); os.makedirs(out, exist_ok=True)
-    tr, va = bing_subset_rows() if a.data == 'bing_subset' else multi_rows()
+    tr, va = {'bing_subset': bing_subset_rows, 'bing_xplane': multi_rows, 'full4': full_rows}[a.data]()
     print(f'{a.backbone} n_kp={a.n_kp} data={a.data}: train labels {len(tr)}  val labels {len(va)}', flush=True)
     dev = 'mps' if torch.backends.mps.is_available() else 'cpu'
     torch.manual_seed(0)

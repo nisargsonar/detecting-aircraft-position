@@ -1,0 +1,1649 @@
+{
+ "notes": [
+  "Test = whole LARD V2 test split, IN_ODD runways with a detector box (IoU>=0.3, score>=0.25); test airports never seen in training.",
+  "Full-data models trained on ArcGIS + Bing + Google Earth + X-Plane train splits (val = 10 held-out airports), 6 epochs each. Flight Simulator was never used for training: it is the unseen-renderer test, so YOLO is not compared there.",
+  "Run A saw Bing + X-Plane only; the two subset models saw Bing only. Run A predicts 16 keypoints; its pos4 uses the 4 corners.",
+  "Released YOLO training config uses the LARD test split as its validation set, so YOLO numbers may be slightly optimistic.",
+  "Training interruptions (Mac slept on low battery) paused but did not change training; runs resumed from saved state."
+ ],
+ "tests": {
+  "full_bing": {
+   "name": "Bing Maps",
+   "models": {
+    "full_resnet50": {
+     "n": 6619,
+     "corner_px_median": 1.01,
+     "corner_px_mean": 1.26,
+     "pck1": 48.8,
+     "pck2": 88.2,
+     "pos_median_m": 268.6,
+     "pos_over_1km_pct": 10.9,
+     "lat_median_deg": 0.117,
+     "glide_median_deg": 0.202,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 2027,
+       "pos_median_m": 73.3,
+       "corner_px_median": 1.3
+      },
+      "mid 2.5-4.5 km": {
+       "n": 2267,
+       "pos_median_m": 320.7,
+       "corner_px_median": 0.93
+      },
+      "far >4.5 km": {
+       "n": 2325,
+       "pos_median_m": 518.5,
+       "corner_px_median": 0.93
+      }
+     }
+    },
+    "full_dinov2": {
+     "n": 6619,
+     "corner_px_median": 1.04,
+     "corner_px_mean": 1.28,
+     "pck1": 46.4,
+     "pck2": 88.0,
+     "pos_median_m": 297.6,
+     "pos_over_1km_pct": 12.7,
+     "lat_median_deg": 0.117,
+     "glide_median_deg": 0.208,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 2027,
+       "pos_median_m": 78.3,
+       "corner_px_median": 1.36
+      },
+      "mid 2.5-4.5 km": {
+       "n": 2267,
+       "pos_median_m": 351.4,
+       "corner_px_median": 0.97
+      },
+      "far >4.5 km": {
+       "n": 2325,
+       "pos_median_m": 584.8,
+       "corner_px_median": 0.95
+      }
+     }
+    },
+    "runA": {
+     "n": 6619,
+     "corner_px_median": 1.07,
+     "corner_px_mean": 1.35,
+     "pck1": 43.9,
+     "pck2": 86.4,
+     "pos_median_m": 283.3,
+     "pos_over_1km_pct": 11.0,
+     "lat_median_deg": 0.127,
+     "glide_median_deg": 0.215,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 2027,
+       "pos_median_m": 77.8,
+       "corner_px_median": 1.43
+      },
+      "mid 2.5-4.5 km": {
+       "n": 2267,
+       "pos_median_m": 332.2,
+       "corner_px_median": 0.98
+      },
+      "far >4.5 km": {
+       "n": 2325,
+       "pos_median_m": 539.3,
+       "corner_px_median": 0.96
+      }
+     }
+    },
+    "resnet50_bing": {
+     "n": 6619,
+     "corner_px_median": 1.13,
+     "corner_px_mean": 1.43,
+     "pck1": 38.1,
+     "pck2": 84.2,
+     "pos_median_m": 311.9,
+     "pos_over_1km_pct": 12.3,
+     "lat_median_deg": 0.142,
+     "glide_median_deg": 0.23,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 2027,
+       "pos_median_m": 99.1,
+       "corner_px_median": 1.56
+      },
+      "mid 2.5-4.5 km": {
+       "n": 2267,
+       "pos_median_m": 349.5,
+       "corner_px_median": 1.05
+      },
+      "far >4.5 km": {
+       "n": 2325,
+       "pos_median_m": 567.3,
+       "corner_px_median": 1.01
+      }
+     }
+    },
+    "dinov2_bing": {
+     "n": 6619,
+     "corner_px_median": 1.14,
+     "corner_px_mean": 1.42,
+     "pck1": 39.1,
+     "pck2": 84.5,
+     "pos_median_m": 320.3,
+     "pos_over_1km_pct": 14.5,
+     "lat_median_deg": 0.132,
+     "glide_median_deg": 0.232,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 2027,
+       "pos_median_m": 92.6,
+       "corner_px_median": 1.57
+      },
+      "mid 2.5-4.5 km": {
+       "n": 2267,
+       "pos_median_m": 373.4,
+       "corner_px_median": 1.03
+      },
+      "far >4.5 km": {
+       "n": 2325,
+       "pos_median_m": 650.4,
+       "corner_px_median": 1.02
+      }
+     }
+    },
+    "yolo": {
+     "n": 6619,
+     "corner_px_median": 1.37,
+     "corner_px_mean": 1.66,
+     "pck1": 25.0,
+     "pck2": 77.7,
+     "pos_median_m": 324.9,
+     "pos_over_1km_pct": 14.8,
+     "lat_median_deg": 0.151,
+     "glide_median_deg": 0.216,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 2027,
+       "pos_median_m": 97.6,
+       "corner_px_median": 1.8
+      },
+      "mid 2.5-4.5 km": {
+       "n": 2267,
+       "pos_median_m": 391.4,
+       "corner_px_median": 1.28
+      },
+      "far >4.5 km": {
+       "n": 2325,
+       "pos_median_m": 579.0,
+       "corner_px_median": 1.22
+      }
+     }
+    }
+   },
+   "paired": {
+    "full_resnet50_vs_yolo_corner_px": {
+     "n": 6619,
+     "median_a": 1.01,
+     "median_b": 1.37,
+     "diff": -0.36,
+     "ci95": [
+      -0.38,
+      -0.34
+     ],
+     "a_better_pct": 77.7
+    },
+    "full_resnet50_vs_yolo_pos_m": {
+     "n": 6619,
+     "median_a": 268.58,
+     "median_b": 324.86,
+     "diff": -56.29,
+     "ci95": [
+      -70.65,
+      -41.57
+     ],
+     "a_better_pct": 57.5
+    },
+    "full_dinov2_vs_yolo_corner_px": {
+     "n": 6619,
+     "median_a": 1.04,
+     "median_b": 1.37,
+     "diff": -0.33,
+     "ci95": [
+      -0.35,
+      -0.31
+     ],
+     "a_better_pct": 76.9
+    },
+    "full_dinov2_vs_yolo_pos_m": {
+     "n": 6619,
+     "median_a": 297.58,
+     "median_b": 324.86,
+     "diff": -27.28,
+     "ci95": [
+      -41.89,
+      -11.76
+     ],
+     "a_better_pct": 54.2
+    },
+    "full_resnet50_vs_full_dinov2_pos_m": {
+     "n": 6619,
+     "median_a": 268.58,
+     "median_b": 297.58,
+     "diff": -29.01,
+     "ci95": [
+      -41.59,
+      -17.07
+     ],
+     "a_better_pct": 55.6
+    },
+    "full_resnet50_vs_full_dinov2_corner_px": {
+     "n": 6619,
+     "median_a": 1.01,
+     "median_b": 1.04,
+     "diff": -0.03,
+     "ci95": [
+      -0.04,
+      -0.02
+     ],
+     "a_better_pct": 53.1
+    },
+    "full_resnet50_vs_resnet50_bing_pos_m": {
+     "n": 6619,
+     "median_a": 268.58,
+     "median_b": 311.94,
+     "diff": -43.36,
+     "ci95": [
+      -54.7,
+      -31.68
+     ],
+     "a_better_pct": 57.6
+    },
+    "full_resnet50_vs_runA_pos_m": {
+     "n": 6619,
+     "median_a": 268.58,
+     "median_b": 283.27,
+     "diff": -14.7,
+     "ci95": [
+      -25.44,
+      -3.89
+     ],
+     "a_better_pct": 52.8
+    },
+    "full_dinov2_vs_dinov2_bing_pos_m": {
+     "n": 6619,
+     "median_a": 297.58,
+     "median_b": 320.29,
+     "diff": -22.71,
+     "ci95": [
+      -35.22,
+      -11.23
+     ],
+     "a_better_pct": 57.4
+    }
+   },
+   "full_resnet50_failure": {
+    "over_3px_pct": 5.1,
+    "yolo_over_3px_pct": 9.0,
+    "dist_median_m": 265.2,
+    "true_corner_pos_median_m": 82.7,
+    "true_corner_pos_by_distance": {
+     "near <2.5 km": 16.5,
+     "mid 2.5-4.5 km": 94.9,
+     "far >4.5 km": 206.2
+    }
+   }
+  },
+  "full_xplane": {
+   "name": "X-Plane",
+   "models": {
+    "full_resnet50": {
+     "n": 11299,
+     "corner_px_median": 1.37,
+     "corner_px_mean": 1.63,
+     "pck1": 30.0,
+     "pck2": 73.6,
+     "pos_median_m": 192.7,
+     "pos_over_1km_pct": 6.2,
+     "lat_median_deg": 0.093,
+     "glide_median_deg": 0.134,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 3495,
+       "pos_median_m": 47.1,
+       "corner_px_median": 1.48
+      },
+      "mid 2.5-4.5 km": {
+       "n": 3855,
+       "pos_median_m": 227.9,
+       "corner_px_median": 1.32
+      },
+      "far >4.5 km": {
+       "n": 3949,
+       "pos_median_m": 425.9,
+       "corner_px_median": 1.32
+      }
+     }
+    },
+    "full_dinov2": {
+     "n": 11299,
+     "corner_px_median": 1.37,
+     "corner_px_mean": 1.64,
+     "pck1": 30.4,
+     "pck2": 72.9,
+     "pos_median_m": 199.4,
+     "pos_over_1km_pct": 4.9,
+     "lat_median_deg": 0.092,
+     "glide_median_deg": 0.131,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 3495,
+       "pos_median_m": 51.9,
+       "corner_px_median": 1.49
+      },
+      "mid 2.5-4.5 km": {
+       "n": 3855,
+       "pos_median_m": 223.0,
+       "corner_px_median": 1.3
+      },
+      "far >4.5 km": {
+       "n": 3949,
+       "pos_median_m": 434.4,
+       "corner_px_median": 1.28
+      }
+     }
+    },
+    "runA": {
+     "n": 11299,
+     "corner_px_median": 1.41,
+     "corner_px_mean": 1.66,
+     "pck1": 28.7,
+     "pck2": 72.4,
+     "pos_median_m": 199.2,
+     "pos_over_1km_pct": 6.1,
+     "lat_median_deg": 0.104,
+     "glide_median_deg": 0.135,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 3495,
+       "pos_median_m": 46.2,
+       "corner_px_median": 1.55
+      },
+      "mid 2.5-4.5 km": {
+       "n": 3855,
+       "pos_median_m": 229.7,
+       "corner_px_median": 1.36
+      },
+      "far >4.5 km": {
+       "n": 3949,
+       "pos_median_m": 428.7,
+       "corner_px_median": 1.3
+      }
+     }
+    },
+    "resnet50_bing": {
+     "n": 11299,
+     "corner_px_median": 1.9,
+     "corner_px_mean": 2.21,
+     "pck1": 8.1,
+     "pck2": 54.2,
+     "pos_median_m": 384.9,
+     "pos_over_1km_pct": 18.6,
+     "lat_median_deg": 0.196,
+     "glide_median_deg": 0.245,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 3495,
+       "pos_median_m": 109.9,
+       "corner_px_median": 2.04
+      },
+      "mid 2.5-4.5 km": {
+       "n": 3855,
+       "pos_median_m": 440.7,
+       "corner_px_median": 1.81
+      },
+      "far >4.5 km": {
+       "n": 3949,
+       "pos_median_m": 718.2,
+       "corner_px_median": 1.86
+      }
+     }
+    },
+    "dinov2_bing": {
+     "n": 11299,
+     "corner_px_median": 1.79,
+     "corner_px_mean": 2.04,
+     "pck1": 11.2,
+     "pck2": 58.4,
+     "pos_median_m": 372.3,
+     "pos_over_1km_pct": 18.5,
+     "lat_median_deg": 0.151,
+     "glide_median_deg": 0.265,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 3495,
+       "pos_median_m": 100.2,
+       "corner_px_median": 2.01
+      },
+      "mid 2.5-4.5 km": {
+       "n": 3855,
+       "pos_median_m": 439.3,
+       "corner_px_median": 1.71
+      },
+      "far >4.5 km": {
+       "n": 3949,
+       "pos_median_m": 745.5,
+       "corner_px_median": 1.67
+      }
+     }
+    },
+    "yolo": {
+     "n": 11299,
+     "corner_px_median": 1.69,
+     "corner_px_mean": 1.99,
+     "pck1": 19.3,
+     "pck2": 60.7,
+     "pos_median_m": 294.8,
+     "pos_over_1km_pct": 12.9,
+     "lat_median_deg": 0.124,
+     "glide_median_deg": 0.187,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 3495,
+       "pos_median_m": 77.4,
+       "corner_px_median": 1.97
+      },
+      "mid 2.5-4.5 km": {
+       "n": 3855,
+       "pos_median_m": 336.8,
+       "corner_px_median": 1.6
+      },
+      "far >4.5 km": {
+       "n": 3949,
+       "pos_median_m": 559.6,
+       "corner_px_median": 1.58
+      }
+     }
+    }
+   },
+   "paired": {
+    "full_resnet50_vs_yolo_corner_px": {
+     "n": 11299,
+     "median_a": 1.37,
+     "median_b": 1.69,
+     "diff": -0.32,
+     "ci95": [
+      -0.34,
+      -0.3
+     ],
+     "a_better_pct": 71.9
+    },
+    "full_resnet50_vs_yolo_pos_m": {
+     "n": 11299,
+     "median_a": 192.67,
+     "median_b": 294.82,
+     "diff": -102.14,
+     "ci95": [
+      -112.93,
+      -91.91
+     ],
+     "a_better_pct": 63.9
+    },
+    "full_dinov2_vs_yolo_corner_px": {
+     "n": 11299,
+     "median_a": 1.37,
+     "median_b": 1.69,
+     "diff": -0.33,
+     "ci95": [
+      -0.35,
+      -0.31
+     ],
+     "a_better_pct": 73.1
+    },
+    "full_dinov2_vs_yolo_pos_m": {
+     "n": 11299,
+     "median_a": 199.44,
+     "median_b": 294.82,
+     "diff": -95.37,
+     "ci95": [
+      -106.02,
+      -84.89
+     ],
+     "a_better_pct": 61.8
+    },
+    "full_resnet50_vs_full_dinov2_pos_m": {
+     "n": 11299,
+     "median_a": 192.67,
+     "median_b": 199.44,
+     "diff": -6.77,
+     "ci95": [
+      -14.03,
+      -0.39
+     ],
+     "a_better_pct": 50.2
+    },
+    "full_resnet50_vs_full_dinov2_corner_px": {
+     "n": 11299,
+     "median_a": 1.37,
+     "median_b": 1.37,
+     "diff": 0.0,
+     "ci95": [
+      -0.01,
+      0.02
+     ],
+     "a_better_pct": 52.1
+    },
+    "full_resnet50_vs_resnet50_bing_pos_m": {
+     "n": 11299,
+     "median_a": 192.67,
+     "median_b": 384.92,
+     "diff": -192.25,
+     "ci95": [
+      -202.74,
+      -181.79
+     ],
+     "a_better_pct": 71.6
+    },
+    "full_resnet50_vs_runA_pos_m": {
+     "n": 11299,
+     "median_a": 192.67,
+     "median_b": 199.16,
+     "diff": -6.49,
+     "ci95": [
+      -12.43,
+      -0.55
+     ],
+     "a_better_pct": 50.2
+    },
+    "full_dinov2_vs_dinov2_bing_pos_m": {
+     "n": 11299,
+     "median_a": 199.44,
+     "median_b": 372.27,
+     "diff": -172.83,
+     "ci95": [
+      -184.95,
+      -161.03
+     ],
+     "a_better_pct": 69.8
+    }
+   },
+   "full_resnet50_failure": {
+    "over_3px_pct": 6.7,
+    "yolo_over_3px_pct": 15.8,
+    "dist_median_m": 191.3,
+    "true_corner_pos_median_m": 84.0,
+    "true_corner_pos_by_distance": {
+     "near <2.5 km": 17.4,
+     "mid 2.5-4.5 km": 99.3,
+     "far >4.5 km": 214.5
+    }
+   }
+  },
+  "full_arcgis": {
+   "name": "ArcGIS",
+   "models": {
+    "full_resnet50": {
+     "n": 8368,
+     "corner_px_median": 0.99,
+     "corner_px_mean": 1.24,
+     "pck1": 50.7,
+     "pck2": 88.4,
+     "pos_median_m": 246.2,
+     "pos_over_1km_pct": 10.8,
+     "lat_median_deg": 0.116,
+     "glide_median_deg": 0.194,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 2576,
+       "pos_median_m": 68.8,
+       "corner_px_median": 1.29
+      },
+      "mid 2.5-4.5 km": {
+       "n": 2859,
+       "pos_median_m": 305.7,
+       "corner_px_median": 0.92
+      },
+      "far >4.5 km": {
+       "n": 2933,
+       "pos_median_m": 473.2,
+       "corner_px_median": 0.9
+      }
+     }
+    },
+    "full_dinov2": {
+     "n": 8368,
+     "corner_px_median": 1.0,
+     "corner_px_mean": 1.23,
+     "pck1": 49.8,
+     "pck2": 89.6,
+     "pos_median_m": 270.0,
+     "pos_over_1km_pct": 11.6,
+     "lat_median_deg": 0.109,
+     "glide_median_deg": 0.198,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 2576,
+       "pos_median_m": 75.4,
+       "corner_px_median": 1.31
+      },
+      "mid 2.5-4.5 km": {
+       "n": 2859,
+       "pos_median_m": 323.6,
+       "corner_px_median": 0.94
+      },
+      "far >4.5 km": {
+       "n": 2933,
+       "pos_median_m": 526.0,
+       "corner_px_median": 0.89
+      }
+     }
+    },
+    "runA": {
+     "n": 8368,
+     "corner_px_median": 1.06,
+     "corner_px_mean": 1.34,
+     "pck1": 44.4,
+     "pck2": 86.4,
+     "pos_median_m": 284.0,
+     "pos_over_1km_pct": 11.1,
+     "lat_median_deg": 0.131,
+     "glide_median_deg": 0.215,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 2576,
+       "pos_median_m": 82.2,
+       "corner_px_median": 1.42
+      },
+      "mid 2.5-4.5 km": {
+       "n": 2859,
+       "pos_median_m": 324.1,
+       "corner_px_median": 0.99
+      },
+      "far >4.5 km": {
+       "n": 2933,
+       "pos_median_m": 546.0,
+       "corner_px_median": 0.95
+      }
+     }
+    },
+    "resnet50_bing": {
+     "n": 8368,
+     "corner_px_median": 1.13,
+     "corner_px_mean": 1.4,
+     "pck1": 38.8,
+     "pck2": 85.3,
+     "pos_median_m": 311.3,
+     "pos_over_1km_pct": 13.0,
+     "lat_median_deg": 0.145,
+     "glide_median_deg": 0.232,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 2576,
+       "pos_median_m": 97.6,
+       "corner_px_median": 1.55
+      },
+      "mid 2.5-4.5 km": {
+       "n": 2859,
+       "pos_median_m": 355.1,
+       "corner_px_median": 1.05
+      },
+      "far >4.5 km": {
+       "n": 2933,
+       "pos_median_m": 575.7,
+       "corner_px_median": 0.99
+      }
+     }
+    },
+    "dinov2_bing": {
+     "n": 8368,
+     "corner_px_median": 1.1,
+     "corner_px_mean": 1.35,
+     "pck1": 41.9,
+     "pck2": 86.1,
+     "pos_median_m": 291.2,
+     "pos_over_1km_pct": 13.7,
+     "lat_median_deg": 0.125,
+     "glide_median_deg": 0.217,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 2576,
+       "pos_median_m": 82.1,
+       "corner_px_median": 1.52
+      },
+      "mid 2.5-4.5 km": {
+       "n": 2859,
+       "pos_median_m": 352.7,
+       "corner_px_median": 1.01
+      },
+      "far >4.5 km": {
+       "n": 2933,
+       "pos_median_m": 588.5,
+       "corner_px_median": 0.97
+      }
+     }
+    },
+    "yolo": {
+     "n": 8368,
+     "corner_px_median": 1.32,
+     "corner_px_mean": 1.6,
+     "pck1": 27.2,
+     "pck2": 79.6,
+     "pos_median_m": 323.7,
+     "pos_over_1km_pct": 15.1,
+     "lat_median_deg": 0.147,
+     "glide_median_deg": 0.214,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 2576,
+       "pos_median_m": 99.1,
+       "corner_px_median": 1.72
+      },
+      "mid 2.5-4.5 km": {
+       "n": 2859,
+       "pos_median_m": 373.8,
+       "corner_px_median": 1.23
+      },
+      "far >4.5 km": {
+       "n": 2933,
+       "pos_median_m": 609.2,
+       "corner_px_median": 1.17
+      }
+     }
+    }
+   },
+   "paired": {
+    "full_resnet50_vs_yolo_corner_px": {
+     "n": 8368,
+     "median_a": 0.99,
+     "median_b": 1.32,
+     "diff": -0.33,
+     "ci95": [
+      -0.34,
+      -0.32
+     ],
+     "a_better_pct": 76.1
+    },
+    "full_resnet50_vs_yolo_pos_m": {
+     "n": 8368,
+     "median_a": 246.16,
+     "median_b": 323.68,
+     "diff": -77.53,
+     "ci95": [
+      -89.21,
+      -65.41
+     ],
+     "a_better_pct": 59.1
+    },
+    "full_dinov2_vs_yolo_corner_px": {
+     "n": 8368,
+     "median_a": 1.0,
+     "median_b": 1.32,
+     "diff": -0.32,
+     "ci95": [
+      -0.33,
+      -0.31
+     ],
+     "a_better_pct": 76.1
+    },
+    "full_dinov2_vs_yolo_pos_m": {
+     "n": 8368,
+     "median_a": 270.01,
+     "median_b": 323.68,
+     "diff": -53.67,
+     "ci95": [
+      -66.16,
+      -42.58
+     ],
+     "a_better_pct": 57.0
+    },
+    "full_resnet50_vs_full_dinov2_pos_m": {
+     "n": 8368,
+     "median_a": 246.16,
+     "median_b": 270.01,
+     "diff": -23.85,
+     "ci95": [
+      -33.81,
+      -13.17
+     ],
+     "a_better_pct": 53.4
+    },
+    "full_resnet50_vs_full_dinov2_corner_px": {
+     "n": 8368,
+     "median_a": 0.99,
+     "median_b": 1.0,
+     "diff": -0.01,
+     "ci95": [
+      -0.02,
+      0.0
+     ],
+     "a_better_pct": 49.4
+    },
+    "full_resnet50_vs_resnet50_bing_pos_m": {
+     "n": 8368,
+     "median_a": 246.16,
+     "median_b": 311.28,
+     "diff": -65.13,
+     "ci95": [
+      -73.9,
+      -53.49
+     ],
+     "a_better_pct": 58.5
+    },
+    "full_resnet50_vs_runA_pos_m": {
+     "n": 8368,
+     "median_a": 246.16,
+     "median_b": 283.96,
+     "diff": -37.8,
+     "ci95": [
+      -46.88,
+      -27.21
+     ],
+     "a_better_pct": 55.4
+    },
+    "full_dinov2_vs_dinov2_bing_pos_m": {
+     "n": 8368,
+     "median_a": 270.01,
+     "median_b": 291.25,
+     "diff": -21.24,
+     "ci95": [
+      -30.77,
+      -10.69
+     ],
+     "a_better_pct": 56.4
+    }
+   },
+   "full_resnet50_failure": {
+    "over_3px_pct": 4.9,
+    "yolo_over_3px_pct": 7.9,
+    "dist_median_m": 244.1,
+    "true_corner_pos_median_m": 84.0,
+    "true_corner_pos_by_distance": {
+     "near <2.5 km": 17.6,
+     "mid 2.5-4.5 km": 100.5,
+     "far >4.5 km": 203.3
+    }
+   }
+  },
+  "full_ges": {
+   "name": "Google Earth",
+   "models": {
+    "full_resnet50": {
+     "n": 9571,
+     "corner_px_median": 1.0,
+     "corner_px_mean": 1.28,
+     "pck1": 50.1,
+     "pck2": 88.5,
+     "pos_median_m": 285.0,
+     "pos_over_1km_pct": 9.1,
+     "lat_median_deg": 0.118,
+     "glide_median_deg": 0.203,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 2963,
+       "pos_median_m": 70.9,
+       "corner_px_median": 1.25
+      },
+      "mid 2.5-4.5 km": {
+       "n": 3288,
+       "pos_median_m": 328.3,
+       "corner_px_median": 0.98
+      },
+      "far >4.5 km": {
+       "n": 3320,
+       "pos_median_m": 558.3,
+       "corner_px_median": 0.86
+      }
+     }
+    },
+    "full_dinov2": {
+     "n": 9571,
+     "corner_px_median": 1.03,
+     "corner_px_mean": 1.27,
+     "pck1": 47.7,
+     "pck2": 89.1,
+     "pos_median_m": 292.0,
+     "pos_over_1km_pct": 11.0,
+     "lat_median_deg": 0.109,
+     "glide_median_deg": 0.208,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 2963,
+       "pos_median_m": 83.2,
+       "corner_px_median": 1.26
+      },
+      "mid 2.5-4.5 km": {
+       "n": 3288,
+       "pos_median_m": 334.0,
+       "corner_px_median": 1.01
+      },
+      "far >4.5 km": {
+       "n": 3320,
+       "pos_median_m": 556.5,
+       "corner_px_median": 0.88
+      }
+     }
+    },
+    "runA": {
+     "n": 9571,
+     "corner_px_median": 1.43,
+     "corner_px_mean": 1.86,
+     "pck1": 24.8,
+     "pck2": 71.4,
+     "pos_median_m": 340.2,
+     "pos_over_1km_pct": 17.8,
+     "lat_median_deg": 0.166,
+     "glide_median_deg": 0.25,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 2963,
+       "pos_median_m": 107.8,
+       "corner_px_median": 1.86
+      },
+      "mid 2.5-4.5 km": {
+       "n": 3288,
+       "pos_median_m": 400.7,
+       "corner_px_median": 1.38
+      },
+      "far >4.5 km": {
+       "n": 3320,
+       "pos_median_m": 621.6,
+       "corner_px_median": 1.18
+      }
+     }
+    },
+    "resnet50_bing": {
+     "n": 9571,
+     "corner_px_median": 1.59,
+     "corner_px_mean": 2.02,
+     "pck1": 16.0,
+     "pck2": 66.7,
+     "pos_median_m": 394.5,
+     "pos_over_1km_pct": 20.3,
+     "lat_median_deg": 0.191,
+     "glide_median_deg": 0.257,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 2963,
+       "pos_median_m": 114.5,
+       "corner_px_median": 1.99
+      },
+      "mid 2.5-4.5 km": {
+       "n": 3288,
+       "pos_median_m": 449.6,
+       "corner_px_median": 1.52
+      },
+      "far >4.5 km": {
+       "n": 3320,
+       "pos_median_m": 697.1,
+       "corner_px_median": 1.39
+      }
+     }
+    },
+    "dinov2_bing": {
+     "n": 9571,
+     "corner_px_median": 1.44,
+     "corner_px_mean": 1.77,
+     "pck1": 22.7,
+     "pck2": 72.9,
+     "pos_median_m": 360.8,
+     "pos_over_1km_pct": 17.4,
+     "lat_median_deg": 0.141,
+     "glide_median_deg": 0.253,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 2963,
+       "pos_median_m": 115.7,
+       "corner_px_median": 1.99
+      },
+      "mid 2.5-4.5 km": {
+       "n": 3288,
+       "pos_median_m": 428.0,
+       "corner_px_median": 1.35
+      },
+      "far >4.5 km": {
+       "n": 3320,
+       "pos_median_m": 678.7,
+       "corner_px_median": 1.21
+      }
+     }
+    },
+    "yolo": {
+     "n": 9571,
+     "corner_px_median": 1.28,
+     "corner_px_mean": 1.63,
+     "pck1": 29.3,
+     "pck2": 77.9,
+     "pos_median_m": 314.0,
+     "pos_over_1km_pct": 12.7,
+     "lat_median_deg": 0.14,
+     "glide_median_deg": 0.22,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 2963,
+       "pos_median_m": 97.3,
+       "corner_px_median": 1.7
+      },
+      "mid 2.5-4.5 km": {
+       "n": 3288,
+       "pos_median_m": 365.6,
+       "corner_px_median": 1.23
+      },
+      "far >4.5 km": {
+       "n": 3320,
+       "pos_median_m": 548.5,
+       "corner_px_median": 1.09
+      }
+     }
+    }
+   },
+   "paired": {
+    "full_resnet50_vs_yolo_corner_px": {
+     "n": 9571,
+     "median_a": 1.0,
+     "median_b": 1.28,
+     "diff": -0.29,
+     "ci95": [
+      -0.3,
+      -0.27
+     ],
+     "a_better_pct": 73.7
+    },
+    "full_resnet50_vs_yolo_pos_m": {
+     "n": 9571,
+     "median_a": 285.0,
+     "median_b": 313.98,
+     "diff": -28.98,
+     "ci95": [
+      -40.03,
+      -18.39
+     ],
+     "a_better_pct": 55.9
+    },
+    "full_dinov2_vs_yolo_corner_px": {
+     "n": 9571,
+     "median_a": 1.03,
+     "median_b": 1.28,
+     "diff": -0.26,
+     "ci95": [
+      -0.27,
+      -0.24
+     ],
+     "a_better_pct": 73.9
+    },
+    "full_dinov2_vs_yolo_pos_m": {
+     "n": 9571,
+     "median_a": 292.02,
+     "median_b": 313.98,
+     "diff": -21.96,
+     "ci95": [
+      -32.65,
+      -10.96
+     ],
+     "a_better_pct": 53.5
+    },
+    "full_resnet50_vs_full_dinov2_pos_m": {
+     "n": 9571,
+     "median_a": 285.0,
+     "median_b": 292.02,
+     "diff": -7.02,
+     "ci95": [
+      -17.06,
+      1.97
+     ],
+     "a_better_pct": 53.3
+    },
+    "full_resnet50_vs_full_dinov2_corner_px": {
+     "n": 9571,
+     "median_a": 1.0,
+     "median_b": 1.03,
+     "diff": -0.03,
+     "ci95": [
+      -0.04,
+      -0.02
+     ],
+     "a_better_pct": 51.5
+    },
+    "full_resnet50_vs_resnet50_bing_pos_m": {
+     "n": 9571,
+     "median_a": 285.0,
+     "median_b": 394.53,
+     "diff": -109.53,
+     "ci95": [
+      -121.09,
+      -97.15
+     ],
+     "a_better_pct": 63.9
+    },
+    "full_resnet50_vs_runA_pos_m": {
+     "n": 9571,
+     "median_a": 285.0,
+     "median_b": 340.2,
+     "diff": -55.2,
+     "ci95": [
+      -70.07,
+      -44.19
+     ],
+     "a_better_pct": 61.4
+    },
+    "full_dinov2_vs_dinov2_bing_pos_m": {
+     "n": 9571,
+     "median_a": 292.02,
+     "median_b": 360.79,
+     "diff": -68.78,
+     "ci95": [
+      -81.31,
+      -57.2
+     ],
+     "a_better_pct": 61.0
+    }
+   },
+   "full_resnet50_failure": {
+    "over_3px_pct": 4.6,
+    "yolo_over_3px_pct": 9.0,
+    "dist_median_m": 282.3,
+    "true_corner_pos_median_m": 80.1,
+    "true_corner_pos_by_distance": {
+     "near <2.5 km": 16.2,
+     "mid 2.5-4.5 km": 95.7,
+     "far >4.5 km": 194.3
+    }
+   }
+  },
+  "pooled4": {
+   "name": "All 4 training renderers",
+   "models": {
+    "full_resnet50": {
+     "n": 35857,
+     "corner_px_median": 1.08,
+     "corner_px_mean": 1.38,
+     "pck1": 43.7,
+     "pck2": 83.7,
+     "pos_median_m": 239.1,
+     "pos_over_1km_pct": 8.9,
+     "lat_median_deg": 0.109,
+     "glide_median_deg": 0.175,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 11061,
+       "pos_median_m": 62.9,
+       "corner_px_median": 1.34
+      },
+      "mid 2.5-4.5 km": {
+       "n": 12269,
+       "pos_median_m": 285.0,
+       "corner_px_median": 1.02
+      },
+      "far >4.5 km": {
+       "n": 12527,
+       "pos_median_m": 489.5,
+       "corner_px_median": 0.97
+      }
+     }
+    },
+    "full_dinov2": {
+     "n": 35857,
+     "corner_px_median": 1.1,
+     "corner_px_mean": 1.38,
+     "pck1": 42.5,
+     "pck2": 83.9,
+     "pos_median_m": 253.1,
+     "pos_over_1km_pct": 9.5,
+     "lat_median_deg": 0.104,
+     "glide_median_deg": 0.176,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 11061,
+       "pos_median_m": 69.1,
+       "corner_px_median": 1.36
+      },
+      "mid 2.5-4.5 km": {
+       "n": 12269,
+       "pos_median_m": 291.4,
+       "corner_px_median": 1.04
+      },
+      "far >4.5 km": {
+       "n": 12527,
+       "pos_median_m": 510.6,
+       "corner_px_median": 0.98
+      }
+     }
+    },
+    "runA": {
+     "n": 35857,
+     "corner_px_median": 1.23,
+     "corner_px_mean": 1.58,
+     "pck1": 34.1,
+     "pck2": 78.0,
+     "pos_median_m": 264.9,
+     "pos_over_1km_pct": 11.3,
+     "lat_median_deg": 0.128,
+     "glide_median_deg": 0.192,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 11061,
+       "pos_median_m": 72.7,
+       "corner_px_median": 1.58
+      },
+      "mid 2.5-4.5 km": {
+       "n": 12269,
+       "pos_median_m": 306.0,
+       "corner_px_median": 1.16
+      },
+      "far >4.5 km": {
+       "n": 12527,
+       "pos_median_m": 520.8,
+       "corner_px_median": 1.08
+      }
+     }
+    },
+    "resnet50_bing": {
+     "n": 35857,
+     "corner_px_median": 1.46,
+     "corner_px_mean": 1.82,
+     "pck1": 22.9,
+     "pck2": 70.3,
+     "pos_median_m": 350.9,
+     "pos_over_1km_pct": 16.6,
+     "lat_median_deg": 0.171,
+     "glide_median_deg": 0.241,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 11061,
+       "pos_median_m": 105.5,
+       "corner_px_median": 1.84
+      },
+      "mid 2.5-4.5 km": {
+       "n": 12269,
+       "pos_median_m": 402.6,
+       "corner_px_median": 1.36
+      },
+      "far >4.5 km": {
+       "n": 12527,
+       "pos_median_m": 647.4,
+       "corner_px_median": 1.28
+      }
+     }
+    },
+    "dinov2_bing": {
+     "n": 35857,
+     "corner_px_median": 1.39,
+     "corner_px_mean": 1.69,
+     "pck1": 26.6,
+     "pck2": 73.5,
+     "pos_median_m": 339.7,
+     "pos_over_1km_pct": 16.3,
+     "lat_median_deg": 0.139,
+     "glide_median_deg": 0.245,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 11061,
+       "pos_median_m": 97.4,
+       "corner_px_median": 1.81
+      },
+      "mid 2.5-4.5 km": {
+       "n": 12269,
+       "pos_median_m": 401.6,
+       "corner_px_median": 1.28
+      },
+      "far >4.5 km": {
+       "n": 12527,
+       "pos_median_m": 666.7,
+       "corner_px_median": 1.21
+      }
+     }
+    },
+    "yolo": {
+     "n": 35857,
+     "corner_px_median": 1.42,
+     "corner_px_mean": 1.74,
+     "pck1": 24.9,
+     "pck2": 72.8,
+     "pos_median_m": 311.4,
+     "pos_over_1km_pct": 13.7,
+     "lat_median_deg": 0.138,
+     "glide_median_deg": 0.207,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 11061,
+       "pos_median_m": 89.8,
+       "corner_px_median": 1.79
+      },
+      "mid 2.5-4.5 km": {
+       "n": 12269,
+       "pos_median_m": 362.4,
+       "corner_px_median": 1.32
+      },
+      "far >4.5 km": {
+       "n": 12527,
+       "pos_median_m": 569.6,
+       "corner_px_median": 1.24
+      }
+     }
+    }
+   },
+   "paired": {
+    "full_resnet50_vs_yolo_corner_px": {
+     "n": 35857,
+     "median_a": 1.08,
+     "median_b": 1.42,
+     "diff": -0.33,
+     "ci95": [
+      -0.34,
+      -0.33
+     ],
+     "a_better_pct": 74.5
+    },
+    "full_resnet50_vs_yolo_pos_m": {
+     "n": 35857,
+     "median_a": 239.14,
+     "median_b": 311.45,
+     "diff": -72.3,
+     "ci95": [
+      -78.19,
+      -66.67
+     ],
+     "a_better_pct": 59.4
+    },
+    "full_dinov2_vs_yolo_corner_px": {
+     "n": 35857,
+     "median_a": 1.1,
+     "median_b": 1.42,
+     "diff": -0.32,
+     "ci95": [
+      -0.33,
+      -0.31
+     ],
+     "a_better_pct": 74.7
+    },
+    "full_dinov2_vs_yolo_pos_m": {
+     "n": 35857,
+     "median_a": 253.06,
+     "median_b": 311.45,
+     "diff": -58.39,
+     "ci95": [
+      -64.42,
+      -53.14
+     ],
+     "a_better_pct": 57.1
+    },
+    "full_resnet50_vs_full_dinov2_pos_m": {
+     "n": 35857,
+     "median_a": 239.14,
+     "median_b": 253.06,
+     "diff": -13.92,
+     "ci95": [
+      -18.42,
+      -8.87
+     ],
+     "a_better_pct": 52.7
+    },
+    "full_resnet50_vs_full_dinov2_corner_px": {
+     "n": 35857,
+     "median_a": 1.08,
+     "median_b": 1.1,
+     "diff": -0.02,
+     "ci95": [
+      -0.02,
+      -0.01
+     ],
+     "a_better_pct": 51.5
+    },
+    "full_resnet50_vs_resnet50_bing_pos_m": {
+     "n": 35857,
+     "median_a": 239.14,
+     "median_b": 350.9,
+     "diff": -111.76,
+     "ci95": [
+      -118.45,
+      -105.84
+     ],
+     "a_better_pct": 63.9
+    },
+    "full_resnet50_vs_runA_pos_m": {
+     "n": 35857,
+     "median_a": 239.14,
+     "median_b": 264.87,
+     "diff": -25.72,
+     "ci95": [
+      -30.54,
+      -20.51
+     ],
+     "a_better_pct": 54.9
+    },
+    "full_dinov2_vs_dinov2_bing_pos_m": {
+     "n": 35857,
+     "median_a": 253.06,
+     "median_b": 339.67,
+     "diff": -86.61,
+     "ci95": [
+      -92.4,
+      -80.39
+     ],
+     "a_better_pct": 62.0
+    }
+   },
+   "full_resnet50_failure": {
+    "over_3px_pct": 5.4,
+    "yolo_over_3px_pct": 10.9,
+    "dist_median_m": 237.1,
+    "true_corner_pos_median_m": 82.8,
+    "true_corner_pos_by_distance": {
+     "near <2.5 km": 17.0,
+     "mid 2.5-4.5 km": 98.4,
+     "far >4.5 km": 205.8
+    }
+   }
+  },
+  "full_flsim": {
+   "name": "Flight Simulator (unseen renderer)",
+   "models": {
+    "full_resnet50": {
+     "n": 11334,
+     "corner_px_median": 1.4,
+     "corner_px_mean": 1.51,
+     "pck1": 20.9,
+     "pck2": 81.8,
+     "pos_median_m": 262.7,
+     "pos_over_1km_pct": 10.8,
+     "lat_median_deg": 0.118,
+     "glide_median_deg": 0.207,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 3535,
+       "pos_median_m": 85.2,
+       "corner_px_median": 1.43
+      },
+      "mid 2.5-4.5 km": {
+       "n": 3877,
+       "pos_median_m": 314.4,
+       "corner_px_median": 1.33
+      },
+      "far >4.5 km": {
+       "n": 3922,
+       "pos_median_m": 566.9,
+       "corner_px_median": 1.44
+      }
+     }
+    },
+    "full_dinov2": {
+     "n": 11334,
+     "corner_px_median": 1.29,
+     "corner_px_mean": 1.4,
+     "pck1": 26.6,
+     "pck2": 86.3,
+     "pos_median_m": 227.0,
+     "pos_over_1km_pct": 10.0,
+     "lat_median_deg": 0.094,
+     "glide_median_deg": 0.173,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 3535,
+       "pos_median_m": 47.6,
+       "corner_px_median": 1.27
+      },
+      "mid 2.5-4.5 km": {
+       "n": 3877,
+       "pos_median_m": 276.0,
+       "corner_px_median": 1.25
+      },
+      "far >4.5 km": {
+       "n": 3922,
+       "pos_median_m": 548.4,
+       "corner_px_median": 1.35
+      }
+     }
+    },
+    "runA": {
+     "n": 11334,
+     "corner_px_median": 1.5,
+     "corner_px_mean": 1.63,
+     "pck1": 15.6,
+     "pck2": 77.1,
+     "pos_median_m": 355.2,
+     "pos_over_1km_pct": 19.5,
+     "lat_median_deg": 0.137,
+     "glide_median_deg": 0.227,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 3535,
+       "pos_median_m": 72.4,
+       "corner_px_median": 1.54
+      },
+      "mid 2.5-4.5 km": {
+       "n": 3877,
+       "pos_median_m": 443.8,
+       "corner_px_median": 1.45
+      },
+      "far >4.5 km": {
+       "n": 3922,
+       "pos_median_m": 788.2,
+       "corner_px_median": 1.53
+      }
+     }
+    },
+    "resnet50_bing": {
+     "n": 11334,
+     "corner_px_median": 1.45,
+     "corner_px_mean": 1.65,
+     "pck1": 19.4,
+     "pck2": 75.8,
+     "pos_median_m": 343.1,
+     "pos_over_1km_pct": 16.4,
+     "lat_median_deg": 0.17,
+     "glide_median_deg": 0.24,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 3535,
+       "pos_median_m": 106.1,
+       "corner_px_median": 1.66
+      },
+      "mid 2.5-4.5 km": {
+       "n": 3877,
+       "pos_median_m": 414.7,
+       "corner_px_median": 1.35
+      },
+      "far >4.5 km": {
+       "n": 3922,
+       "pos_median_m": 694.1,
+       "corner_px_median": 1.39
+      }
+     }
+    },
+    "dinov2_bing": {
+     "n": 11334,
+     "corner_px_median": 1.29,
+     "corner_px_mean": 1.44,
+     "pck1": 27.8,
+     "pck2": 83.3,
+     "pos_median_m": 282.3,
+     "pos_over_1km_pct": 11.9,
+     "lat_median_deg": 0.119,
+     "glide_median_deg": 0.21,
+     "by_distance": {
+      "near <2.5 km": {
+       "n": 3535,
+       "pos_median_m": 80.9,
+       "corner_px_median": 1.47
+      },
+      "mid 2.5-4.5 km": {
+       "n": 3877,
+       "pos_median_m": 343.5,
+       "corner_px_median": 1.21
+      },
+      "far >4.5 km": {
+       "n": 3922,
+       "pos_median_m": 588.9,
+       "corner_px_median": 1.23
+      }
+     }
+    }
+   },
+   "paired": {
+    "full_resnet50_vs_full_dinov2_pos_m": {
+     "n": 11334,
+     "median_a": 262.66,
+     "median_b": 226.98,
+     "diff": 35.68,
+     "ci95": [
+      26.24,
+      45.66
+     ],
+     "a_better_pct": 42.4
+    },
+    "full_resnet50_vs_full_dinov2_corner_px": {
+     "n": 11334,
+     "median_a": 1.4,
+     "median_b": 1.29,
+     "diff": 0.11,
+     "ci95": [
+      0.1,
+      0.12
+     ],
+     "a_better_pct": 38.5
+    },
+    "full_resnet50_vs_resnet50_bing_pos_m": {
+     "n": 11334,
+     "median_a": 262.66,
+     "median_b": 343.11,
+     "diff": -80.45,
+     "ci95": [
+      -91.67,
+      -69.2
+     ],
+     "a_better_pct": 60.1
+    },
+    "full_resnet50_vs_runA_pos_m": {
+     "n": 11334,
+     "median_a": 262.66,
+     "median_b": 355.24,
+     "diff": -92.58,
+     "ci95": [
+      -104.46,
+      -81.92
+     ],
+     "a_better_pct": 59.0
+    },
+    "full_dinov2_vs_dinov2_bing_pos_m": {
+     "n": 11334,
+     "median_a": 226.98,
+     "median_b": 282.31,
+     "diff": -55.33,
+     "ci95": [
+      -64.6,
+      -46.19
+     ],
+     "a_better_pct": 58.8
+    }
+   },
+   "full_resnet50_failure": {
+    "over_3px_pct": 2.8,
+    "yolo_over_3px_pct": null,
+    "dist_median_m": 260.9,
+    "true_corner_pos_median_m": 86.4,
+    "true_corner_pos_by_distance": {
+     "near <2.5 km": 19.1,
+     "mid 2.5-4.5 km": 105.9,
+     "far >4.5 km": 210.2
+    }
+   }
+  }
+ }
+}

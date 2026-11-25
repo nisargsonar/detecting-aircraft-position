@@ -1,0 +1,4 @@
+resnet50 n_kp=4 data=full4: train labels 46283  val labels 5614
+{"epoch": 1, "train_loss": 2.721695452475119, "val_loss": 2.0085742392323236, "val_corner_px_median": 1.5067641735076904, "val_corner_px_mean": 1.9487566947937012, "sec": 2454.4913318157196}
+{"epoch": 2, "train_loss": 1.5173034231032902, "val_loss": 1.6241074915636668, "val_corner_px_median": 1.2640981674194336, "val_corner_px_mean": 1.6385657787322998, "sec": 2578.880325317383}
+{"epoch": 3, "train_loss": 1.3523262125410316, "val_loss": 1.564352847635746, "val_corner_px_median": 1.237095594406128, "val_corner_px_mean": 1.5421830415725708, "sec": 2594.891433954239}

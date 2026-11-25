@@ -30,48 +30,59 @@ corner, so a corner can land between pixels. The runway box and the geometry are
 heatmaps, one bright spot per corner. Table: true distance 1,906 m; YOLO's corners give 155 m position error, ours 19 m.
 Full-quality video: [`Recording of pipeline.mp4`](Recording%20of%20pipeline.mp4).
 
-## Results (Bing Maps test set, 1,086 runways at unseen airports, medians)
+## Results (whole LARD V2 test split, test airports never seen in training, medians)
 
-Every model is scored on the same runways with the same detector boxes.
+Final models: ResNet-50 and DINOv2 ViT-S/14, each trained for 6 epochs on the whole train split of ArcGIS, Bing,
+Google Earth and X-Plane (46,283 crops). Microsoft Flight Simulator is held out as an unseen renderer. Every model,
+YOLO included, is scored on the same runways with the same detector boxes.
 
-| Model | Corner error | ≤ 1 px | Position error |
-|---|---|---|---|
-| YOLOv8-Pose (released by the LARD authors) | 1.39 px | 25% | 309 m |
-| ResNet-50, Bing subset (4,599 crops) | 1.13 px | 38% | 326 m |
-| DINOv2 ViT-S/14, same data | 1.12 px | 40% | 334 m |
-| **Run A**: ResNet-50, Bing + X-Plane (15,925 crops) | **1.06 px** | **44%** | **289 m** |
+**Four training renderers, n = 35,857 runways**
+
+| Model | Corner error | ≤ 1 px | Position error | Lateral | Glide |
+|---|---|---|---|---|---|
+| YOLOv8-Pose (released by the LARD authors) | 1.42 px | 25% | 311 m | 0.14° | 0.21° |
+| ResNet-50, Bing subset (4,599 crops) | 1.46 px | 23% | 351 m | 0.17° | 0.24° |
+| Run A: ResNet-50, Bing + X-Plane (15,925 crops) | 1.23 px | 34% | 265 m | 0.13° | 0.19° |
+| DINOv2, full data (46,283 crops) | 1.10 px | 43% | 253 m | 0.10° | 0.18° |
+| **ResNet-50, full data (46,283 crops)** | **1.08 px** | **44%** | **239 m** | **0.11°** | **0.18°** |
 
 Paired bootstrap (2,000 resamples, 95% CI):
-- **Corners, Run A vs YOLO:** −0.33 px (−0.37 to −0.28), significant; closer on 72% of runways.
-- **Position, Run A vs YOLO:** −20 m (−62 to +12), a tie.
-- **More data helped:** Run A vs the Bing-only ResNet-50, −37 m position (−63 to −8).
-- **CNN vs ViT:** tied on Bing. On Microsoft Flight Simulator (n = 1,088), which no model was trained on,
-  DINOv2 beats ResNet-50 by 63 m position (−95 to −34).
+- **Corners, full ResNet-50 vs YOLO:** −0.33 px (−0.34 to −0.33); closer on 75% of runways.
+- **Position, full ResNet-50 vs YOLO:** −72 m (−78 to −67), significant. It is significant on each renderer on its own:
+  Bing −56 m, X-Plane −102 m, ArcGIS −78 m, Google Earth −29 m.
+- **More data helps:** 4,599 → 15,925 → 46,283 crops gives 351 → 265 → 239 m (full vs Bing subset: −112 m, −118 to −106).
+- **CNN vs ViT:** on the training renderers ResNet-50 is slightly better (−14 m, −18 to −9). On **Flight Simulator**
+  (n = 11,334, never trained on) DINOv2 is better: 227 vs 263 m (−36 m, −46 to −26) and 1.29 vs 1.40 px.
+
+Earlier experiments (Bing test, 1,086 runways):
 - **Two runways in view** (joint PnP on all 8 corners, n = 92 images): 421 m → 46 m. The wrong-runway check
   picks the lined-up runway correctly in 95.7–96.7% of these images.
 - **Edge keypoints** (16-point PnP): no gain, +2 m (−15 to +25, n = 1,080).
 
 **What fails, and why:**
-- **Distance, not direction:** 287 m of the 289 m median position error lies along the runway. Lateral and glide
-  errors are 0.13° and 0.21°.
+- **Distance, not direction:** 237 m of the 239 m median position error lies along the runway. Lateral and glide
+  errors are 0.11° and 0.18°.
 - **Tiny far runways:** a ~1 px shift changes the runway's apparent length, which PnP reads as distance. Even the
-  true labels (whole pixels) give 198 m beyond 4.5 km vs 13 m under 2.5 km.
-- **Look-alike pavement:** rare gross misses where the network locks onto nearby paving; 6.1% of runways have
-  more than 3 px corner error, vs 9.1% for YOLO.
+  true labels (whole pixels) give 206 m beyond 4.5 km vs 17 m under 2.5 km.
+- **Look-alike pavement:** rare gross misses where the network locks onto nearby paving; 5.4% of runways have
+  more than 3 px corner error, vs 10.9% for YOLO.
+- **New renderer:** every model gets worse on Flight Simulator's rendering style (corner error 1.08 → 1.40 px for ResNet-50);
+  the ViT loses less.
 
-All numbers, with their n, are in [`results/MORNING_REPORT.md`](results/MORNING_REPORT.md) and `results/results.json`.
+Full-data numbers per renderer, with n and CIs: [`results/FULL_RESULTS.md`](results/FULL_RESULTS.md) (`results/full_results.json`).
+Earlier experiments: [`results/MORNING_REPORT.md`](results/MORNING_REPORT.md) and `results/results.json`.
 Failure examples: [`report/figs/fig5_failure_cases.png`](report/figs/fig5_failure_cases.png).
 
 ## Layout
 | Path | What it is |
 |---|---|
 | `lard_geom.py` | Geometry: runway databases, label loader, IPPE PnP with physical constraints, guidance angles and errors |
-| `corners/` | The corner model: `data.py` (crops, augmentation, 16-keypoint labels), `model.py` (ResNet-50 / DINOv2 + heatmap head, soft-argmax), `train.py`, `evaluate2.py`, `summarize.py`, `val_breakdown.py` |
+| `corners/` | The corner model: `data.py` (crops, augmentation, 16-keypoint labels), `model.py` (ResNet-50 / DINOv2 + heatmap head, soft-argmax), `train.py`, `evaluate2.py`, `summarize.py`, `full_summary.py`, `val_breakdown.py` |
 | `baselines/eval_yolov8pose.py` | Scores the released YOLOv8-Pose predictions on the full test set (n = 47,191 runways: 1.38 px, 308 m) |
 | `improvements/multirunway2.py` | Joint two-runway PnP and the wrong-runway check |
 | `demo/` | `demo_one.py` (one test image through every model, prints distance/angles, saves a figure), `show_label.py` |
 | `data/` | Download scripts and the airport-level train/val/test splits |
-| `runs/` | Training histories, logs and per-runway evaluation CSVs for the three models |
+| `runs/` | Training histories, logs and per-runway evaluation CSVs for every model |
 | `results/` | `results.json`, `MORNING_REPORT.md`, multi-runway results |
 | `report/` | Figure scripts, figures, and a results web page |
 
@@ -91,12 +102,16 @@ python3 baselines/eval_yolov8pose.py
 python3 -m corners.train --epochs 10                                         # ResNet-50, Bing subset
 python3 -m corners.train --backbone dinov2_vits14 --out dinov2_bing --epochs 10
 python3 -m corners.train --n-kp 16 --data bing_xplane --out runA --epochs 10  # Run A
+python3 data/download_full.py                                                # whole train/test split
+python3 -m corners.train --data full4 --out full_resnet50 --epochs 6          # final models
+python3 -m corners.train --data full4 --backbone dinov2_vits14 --out full_dinov2 --epochs 6
+python3 -m corners.evaluate2 --run full_resnet50 --test full_bing            # also full_xplane/arcgis/ges/flsim
 python3 -m corners.evaluate2 --run runA --test bing_all                      # also: --test flsim, bing662
 python3 improvements/multirunway2.py --run runA --test bing_all
-python3 -m corners.summarize && python3 report/morning_report.py
+python3 -m corners.summarize && python3 report/morning_report.py && python3 -m corners.full_summary
 python3 demo/demo_one.py --pick near                                         # needs the checkpoints
 ```
-Trained on an Apple M4 laptop (PyTorch, MPS): ~4–5 min per epoch for 4,599 crops, ~14 min for Run A's 15,925.
+Trained on an Apple M4 laptop (PyTorch, MPS): ~4–5 min per epoch for 4,599 crops, ~14 min for Run A's 15,925, ~43 min (ResNet-50) / ~45 min (DINOv2) for the full 46,283.
 
 **DINOv2 on Python 3.9:** the `facebookresearch/dinov2` hub code uses `float | None` annotations (Python ≥ 3.10).
 Here the cached copy in `~/.cache/torch/hub/facebookresearch_dinov2_main` was patched with
