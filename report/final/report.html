@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Runway Corners as Heatmaps</title>
+<style>
+@page { size: letter; margin: 0.62in 0.7in 0.62in 0.7in; }
+:root { --ink:#151515; --ink2:#4a4a4a; --rule:#c9c9c9; --accent:#1f5fae; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: Charter, "Bitstream Charter", Georgia, serif; font-size: 9.6pt; line-height: 1.36; color: var(--ink); background:#fff; margin:0; }
+h1 { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 15.5pt; line-height:1.2; margin: 0 0 4pt; text-align:center; font-weight:700; text-wrap: balance; }
+.byline { text-align:center; font-size: 9.4pt; color: var(--ink2); margin-bottom: 8pt; }
+h2 { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10.8pt; margin: 9pt 0 3pt; break-after: avoid; }
+h3 { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 9.6pt; margin: 6pt 0 2pt; break-after: avoid; }
+p { margin: 0 0 4.5pt; text-align: justify; hyphens: auto; }
+.abstract { margin: 0 0.35in 6pt; font-size: 9.1pt; }
+.abstract b:first-child { font-family: "Helvetica Neue", Helvetica, sans-serif; }
+ul { margin: 0 0 4.5pt; padding-left: 15pt; } li { margin-bottom: 1.5pt; text-align: justify; }
+figure { margin: 5pt 0 7pt; break-inside: avoid; }
+figure img { width: 100%; display:block; }
+figcaption { font-size: 8.2pt; line-height: 1.3; color: var(--ink2); margin-top: 3pt; text-align: justify; }
+figcaption b { color: var(--ink); }
+table { border-collapse: collapse; width: 100%; font-size: 8.3pt; margin: 3pt 0 2pt; font-variant-numeric: tabular-nums; }
+th, td { padding: 1.6pt 4pt; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+thead th { border-top: 1.2px solid var(--ink); border-bottom: 0.8px solid var(--ink); font-family: "Helvetica Neue", Helvetica, sans-serif; font-weight: 600; font-size: 7.9pt; }
+tbody tr:last-child td { border-bottom: 1.2px solid var(--ink); }
+tr.best td { font-weight: 700; }
+tr.sep td { border-top: 0.6px solid var(--rule); }
+.tcap { font-size: 8.2pt; color: var(--ink2); margin: 0 0 1pt; }
+.tbl { break-inside: avoid; margin: 5pt 0 7pt; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; align-items: start; }
+.side { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12pt; align-items: start; }
+.mono { font-family: Menlo, monospace; font-size: 8.2pt; }
+.refs { font-size: 8.2pt; line-height: 1.3; } .refs li { margin-bottom: 2pt; text-align: left; }
+.pb { break-before: page; }
+</style></head><body>
+
+<h1>Runway Corners as Heatmaps: Estimating Aircraft Position<br>from a Single Approach Image</h1>
+<div class="byline">Nisarg Sonar · VIZA 669, Intro to Deep Learning for VCIM · Texas A&amp;M University · Fall 2026<br>
+Code: github.com/nisargsonar/detecting-aircraft-position</div>
+
+<p class="abstract"><b>Abstract.</b> In the final approach a pilot needs three numbers: distance to the runway threshold, lateral angle and glide angle. If the four corners of the runway can be found in a camera image, geometry (perspective-n-point, PnP) recovers the aircraft's position, and the three numbers follow. The released YOLOv8-Pose baseline for the LARD V2 dataset regresses the corners from the full 1024&times;1024 image, where a runway is often only 15&ndash;45 pixels tall. We keep its detector and geometry and change one step: zoom into the detected runway and predict one heatmap per corner, read out with a sub-pixel soft-argmax. Trained on 46,283 runway crops from four renderers, a ResNet-50 corner model reduces the median corner error from 1.42 to 1.08 px and the median position error from 311 to 239 m on 35,857 test runways at unseen airports (paired difference &minus;72 m, 95% CI &minus;78 to &minus;67). It also wins on each renderer on its own. On a fifth renderer that was never used for training, a DINOv2 vision transformer generalises better than the CNN (227 vs 263 m). Almost all the remaining error is distance along the runway, and it grows with range, which follows from how few pixels a distant runway covers.</p>
+
+<h2>1&nbsp;&nbsp;Problem and motivation</h2>
+<p>Vision-based landing aims to give an aircraft an independent estimate of its position relative to the runway, as a cross-check for GPS and ILS or a replacement where they are unavailable. The LARD project [1, 2] provides synthetic approach images with labelled runway corners and aircraft poses, together with a YOLOv8-Pose baseline [3, 4] that detects the runway and its four corners in one pass. The corners are the bottleneck: given the runway's known size, a PnP solver turns four pixels into a camera position. A one-pixel error is small in the image but, for a runway 18 px tall at 5 km, it changes the apparent length by about 5%, and PnP reads that as a 5% change in distance (Section 5.2).</p>
+<p><b>Idea.</b> A detector must handle the whole 1024&sup2; image, so its keypoint head sees a 20-pixel runway at coarse resolution. Human-pose methods solved the same problem by cropping each person and predicting a heatmap per joint [8, 10]. We apply that recipe to runways. (1) Crop around the detected box and resize to 256&sup2;, so the runway fills the input. (2) Predict a 64&times;64 heatmap per corner instead of regressing numbers. (3) Take the probability-weighted mean of each heatmap (soft-argmax [9]), which gives sub-pixel corners. The detector box, the PnP solver and the evaluation are the same for our models and for YOLO, so differences come from the corner step alone.</p>
+<p><b>Contributions.</b> (i) A crop-and-heatmap corner model with ResNet-50 [5] and DINOv2 ViT-S/14 [6] backbones, evaluated against the released YOLOv8-Pose on the whole LARD V2 test split with paired bootstrap confidence intervals. (ii) A held-out-renderer test, a data-scaling study and an analysis of why the remaining error is in distance. (iii) Two geometric add-ons: joint PnP when two runways are in view, and a check for which runway the aircraft is lined up with.</p>
+
+<h2>2&nbsp;&nbsp;Data</h2>
+<p>LARD V2 contains 1024&times;1024 approach images from five renderers (Bing Maps, ArcGIS and Google Earth satellite imagery draped on terrain, and the X-Plane and Microsoft Flight Simulator simulators). The camera has a 60&deg; field of view, which gives a focal length of 886.8 px. Each label has the four runway corners in pixels and the aircraft position (latitude, longitude, altitude). A runway database gives the 3-D corner coordinates. We train on the train split of four renderers and keep <b>Flight Simulator</b> as an unseen renderer. Validation uses 10 airports held out of the train split, and the test split's airports never appear in training (Table 1). Following the dataset, only runways inside the approach cone ("in ODD") are scored. Crops come from the released detector's boxes (IoU &ge; 0.3 with the label, score &ge; 0.25), which matches 74&ndash;83% of test labels. Runways the detector misses are excluded for every model. Two dataset quirks needed fixes. Runway names must be read as strings ("05", not 5), and Google Earth/X-Plane labels lack positions, which we fill from the other renderers, since all renderers share the same scenario poses.</p>
+<div class="tbl"><div class="tcap"><b>Table 1.</b> Data used. Train/val counts are images; one crop per labelled runway gives 46,283 train and 5,614 val crops.</div>
+<table><thead><tr><th>Renderer</th><th>Train images (airports)</th><th>Val images (10 airports)</th><th>Test images (airports)</th><th>Test runways scored</th></tr></thead><tbody>
+<tr><td>Bing Maps</td><td>7,983 (78)</td><td>1,032</td><td>7,544 (84)</td><td>6,619</td></tr>
+<tr><td>X-Plane</td><td>12,255 (108)</td><td>1,121</td><td>12,174 (115)</td><td>11,299</td></tr>
+<tr><td>ArcGIS</td><td>9,140 (90)</td><td>1,110</td><td>9,633 (98)</td><td>8,368</td></tr>
+<tr><td>Google Earth</td><td>10,533 (91)</td><td>1,190</td><td>11,039 (99)</td><td>9,571</td></tr>
+<tr class="sep"><td>Flight Simulator (held out)</td><td>&mdash;</td><td>&mdash;</td><td>12,324 (117)</td><td>11,334</td></tr>
+</tbody></table></div>
+
+<h2>3&nbsp;&nbsp;Approach</h2>
+<figure><img src="fig_heatmap.png" alt="Camera image with detector box, zoomed crop, and four corner heatmaps">
+<figcaption><b>Figure 1.</b> The corner step on a Bing Maps test image (KLAS 19R, 1.6 km). The detector box is 22&times;38 px. The crop is resized to 256&sup2;, and the network outputs one 64&times;64 heatmap per corner (A, B: far end; C, D: threshold).</figcaption></figure>
+<p><b>Crop.</b> Around the detector box we take a square of side 1.6&times; the longer box side + 12 px (at least 40 px), and warp it to 256&times;256 with one affine map (bilinear, reflected borders). For a typical far runway this is a 3&ndash;6&times; zoom. The inverse map takes predicted corners back to full-image pixels. In training, the label box is jittered (centre &sigma; = 12% of the box size, log-scale &sigma; = 0.12, margin 1.4&ndash;2.0&times;) to imitate detector boxes. We also apply brightness and contrast jitter and horizontal flips; a flip swaps left and right corner labels.</p>
+<p><b>Networks.</b> <i>ResNet-50</i> [5], ImageNet-pretrained, without its pooling and classifier: 256&sup2; &rarr; 8&times;8&times;2048 features &rarr; three stride-2 transposed convolutions (256 channels, BatchNorm, ReLU) &rarr; 64&times;64 &rarr; 1&times;1 convolution to 4 heatmaps. That is 34.0 M parameters (23.5 M backbone, 10.5 M head). <i>DINOv2 ViT-S/14</i> [6, 7], self-supervised on 142 M images: input resized to 252&sup2; gives an 18&times;18 grid of 14-px patches, 384-dimensional tokens and 12 transformer blocks. The tokens go through a 1&times;1 convolution to 256 channels, two transposed convolutions (72&times;72), a resize to 64&times;64 and a 1&times;1 convolution. That is 24.3 M parameters (22.1 M + 2.2 M). Both networks are fine-tuned end to end.</p>
+<p><b>Heatmaps and soft-argmax.</b> For corner <i>k</i> the network outputs logits <i>z<sub>k</sub></i> on a 64&times;64 grid (one cell = 4 crop pixels). A softmax with a learned temperature &beta; gives a probability map <i>p<sub>k</sub></i> = softmax(&beta;<i>z<sub>k</sub></i>), and the corner is its expected position, <i>x&#770;<sub>k</sub></i> = &Sigma; <i>p<sub>k</sub></i>(<i>u</i>) <i>u</i>. The output is differentiable and not tied to the grid, so a corner can fall between cells. The loss combines an L1 coordinate term (crop pixels / 4) with 50&times; the summed squared error between <i>p<sub>k</sub></i> and a Gaussian target (&sigma; = 1.5 cells). The second term shapes a single sharp peak (Figure 1).</p>
+<p><b>Training.</b> AdamW (weight decay 10<sup>&minus;4</sup>), batch 32, one-cycle schedule (15% warm-up), 6 epochs. The head learning rate is 10<sup>&minus;3</sup> for both. The backbone uses 10<sup>&minus;3</sup> for ResNet-50 and 10<sup>&minus;5</sup> for DINOv2, the usual setting for fine-tuning a pretrained ViT. We keep the epoch with the lowest validation median corner error. Each run took about 4.5 h on an Apple M4 laptop GPU (43&ndash;47 min per epoch, Figure 7). For comparison we also report three earlier, smaller runs: ResNet-50 and DINOv2 on 4,599 Bing crops, and "Run A", a ResNet-50 on 15,925 Bing + X-Plane crops trained with 16 keypoints.</p>
+<p><b>Geometry.</b> The runway's four 3-D corners lie in a plane, so we use IPPE [11], a PnP solver for planar targets, with the camera matrix above. We try all 24 corner orderings and both IPPE solutions. We keep only physically possible poses (camera above the runway plane and nearer the threshold than the far end) and choose the one with the lowest reprojection error. From the camera position we compute the distance along the centreline to the threshold, the lateral angle, and the glide angle relative to a reference point 305 m past the threshold. The main metric is <b>position error</b>, the 3-D distance between estimated and true camera positions.</p>
+<p><b>Two runways and the wrong-runway check.</b> When two runways are visible, each is solved alone to fix its corner ordering. A Levenberg&ndash;Marquardt refinement then fits one pose to all eight corners, starting from the better single solution. With that pose we compute the lateral angle to each runway and call the smaller one the runway the aircraft is lined up with. <b>Edge keypoints:</b> Run A also predicts 12 points along the runway edges, with labels interpolated through the corner homography, and solves PnP on all 16 points.</p>
+<p><b>Evaluation.</b> Every model, YOLO included, is scored on the same runways with the same detector boxes. Medians are reported because errors are heavy-tailed. Differences are paired. 95% confidence intervals are the 2.5th&ndash;97.5th percentiles of 2,000 bootstrap resamples of the median difference [14], so an interval that excludes 0 means a real difference. YOLO is not compared on Flight Simulator, because its training may have included that renderer.</p>
+
+<h2>4&nbsp;&nbsp;Results</h2>
+<div class="tbl"><div class="tcap"><b>Table 2.</b> Medians on the four training renderers pooled (n = 35,857 test runways at unseen airports) and on the held-out Flight Simulator renderer (n = 11,334). &ldquo;&gt;1 km&rdquo; is the share of runways with position error above 1 km.</div>
+<table><thead><tr><th>Model (training crops)</th><th>Corner px</th><th>&le;1 px</th><th>Position m</th><th>&gt;1 km</th><th>Lateral &deg;</th><th>Glide &deg;</th><th>Flight Sim. px</th><th>Flight Sim. m</th></tr></thead><tbody>
+<tr><td>YOLOv8-Pose, released [3]</td><td>1.42</td><td>24.9%</td><td>311</td><td>13.7%</td><td>0.138</td><td>0.207</td><td>&mdash;</td><td>&mdash;</td></tr>
+<tr class="sep"><td>ResNet-50, Bing (4,599)</td><td>1.46</td><td>22.9%</td><td>351</td><td>16.6%</td><td>0.171</td><td>0.241</td><td>1.45</td><td>343</td></tr>
+<tr><td>DINOv2, Bing (4,599)</td><td>1.39</td><td>26.6%</td><td>340</td><td>16.3%</td><td>0.139</td><td>0.245</td><td>1.29</td><td>282</td></tr>
+<tr><td>Run A: ResNet-50, Bing + X-Plane (15,925)</td><td>1.23</td><td>34.1%</td><td>265</td><td>11.3%</td><td>0.128</td><td>0.192</td><td>1.50</td><td>355</td></tr>
+<tr class="sep"><td>DINOv2 ViT-S/14, 4 renderers (46,283)</td><td>1.10</td><td>42.5%</td><td>253</td><td>9.5%</td><td>0.104</td><td>0.176</td><td><b>1.29</b></td><td><b>227</b></td></tr>
+<tr class="best"><td>ResNet-50, 4 renderers (46,283)</td><td>1.08</td><td>43.7%</td><td>239</td><td>8.9%</td><td>0.109</td><td>0.175</td><td style="font-weight:400">1.40</td><td style="font-weight:400">263</td></tr>
+</tbody></table></div>
+<figure><img src="fig_results.png" alt="Bar chart of median position error by renderer and line chart of error versus training crops">
+<figcaption><b>Figure 2.</b> (a) Median position error per test renderer. The full-data models beat YOLO on every training renderer. On the unseen Flight Simulator renderer, DINOv2 is better than ResNet-50. (b) ResNet-50 position error as the training set grows. The 16k model saw only Bing and X-Plane, so it does not help on Flight Simulator.</figcaption></figure>
+<p><b>Ours vs YOLO.</b> The full-data ResNet-50 reduces corner error by 0.33 px (95% CI &minus;0.34 to &minus;0.33) and is closer on 74.5% of runways. Position error drops by <b>72 m (&minus;78 to &minus;67)</b>. The gain holds on each renderer: Bing &minus;56 m (&minus;71 to &minus;42), X-Plane &minus;102 m (&minus;113 to &minus;92), ArcGIS &minus;78 m (&minus;89 to &minus;65), Google Earth &minus;29 m (&minus;40 to &minus;18). It also holds at every range: near (&lt;2.5 km) 63 vs 90 m, mid 285 vs 362 m, far (&gt;4.5 km) 490 vs 570 m, all with CIs excluding 0. The mean position error falls from 487 to 391 m, and lateral and glide errors fall by about 20% (Table 2). With less data the same model did not beat YOLO on position: on 4,599 Bing crops it was 351 m.</p>
+<p><b>More data.</b> Going from 4.6k to 16k to 46k crops gives 351 &rarr; 265 &rarr; 239 m on the training renderers (full vs Bing-only: &minus;112 m, CI &minus;118 to &minus;106). The largest gains are on renderers the small models never saw: Google Earth 395 &rarr; 285 m, X-Plane 385 &rarr; 193 m.</p>
+<p><b>CNN vs transformer.</b> On the four training renderers, ResNet-50 is slightly better than DINOv2 (&minus;14 m, CI &minus;18 to &minus;9; corners &minus;0.02 px). On the unseen Flight Simulator renderer the order flips: DINOv2 is better by 36 m (227 vs 263 m, CI 26 to 46) and 0.11 px. The small Bing-only models showed the same pattern (Table 2).</p>
+<div class="side"><div>
+<p><b>Two runways in view.</b> On 2,398 test images with two runways (four renderers), joint PnP on all eight corners lowers the median position error from 387 to 40 m and improves 92.8% of images. On Flight Simulator (674 images) it goes from 392 to 59 m. The lined-up runway is identified correctly in 97.5% (four renderers) and 97.8% (Flight Simulator) of these images. A second runway gives depth cues that one small rectangle cannot: its offset across the image fixes the scale.</p>
+<p><b>Edge keypoints.</b> Adding 12 edge points to PnP did not help. Same model, same 1,080 Bing runways: +2 m (CI &minus;15 to +25). On the full test sets the 16-point solution is better on X-Plane (186 vs 199 m) but worse on the other renderers. The edge points carry the same depth ambiguity as the corners (Section 5.2).</p>
+</div>
+<figure style="margin-top:2pt"><img src="fig_tworunway.png" alt="Two runways with true and predicted corners">
+<figcaption><b>Figure 3.</b> Joint PnP on two runways (Bing, LTAC). White: label, blue: ours. A selected strong case: one runway gives 1,137 m, both give 24 m. The median over 2,398 images is 387 &rarr; 40 m.</figcaption></figure></div>
+<figure><img src="fig_examples.png" alt="Four test crops where our corners match the label and YOLO's are off">
+<figcaption><b>Figure 4.</b> Selected test runways from the four renderers. White: label, orange: YOLOv8-Pose, blue: ours. A difference of about 1 px in the corners separates tens of metres from hundreds of metres in position.</figcaption></figure>
+
+<h2>5&nbsp;&nbsp;Analysis: what works, what does not, and why</h2>
+<h3>5.1&nbsp;&nbsp;What works</h3>
+<ul>
+<li><b>Zoom plus heatmaps gives sub-pixel corners.</b> The share of runways within 1 px rises from 25% to 44%, and the gain appears at every range (Figure 5b). Zooming gives the network 3&ndash;6&times; more input pixels on the runway. The heatmap lets it state <i>where</i> a corner is with a local peak, which a convolutional network finds easier than outputting a coordinate as a number. Soft-argmax then interpolates between cells.</li>
+<li><b>Direction is accurate.</b> Lateral and glide errors are 0.11&deg; and 0.18&deg;. Angles depend on where the runway is in the image, which a 1-px error barely changes.</li>
+<li><b>Gross corner errors halve.</b> 5.4% of our runways have corner error above 3 px vs 10.9% for YOLO. The heatmap's peak shape penalises answers that are spread out.</li>
+<li><b>Geometry adds what pixels cannot.</b> A second runway cuts position error about tenfold. The physical rules in PnP removed every impossible pose (0% PnP failures).</li>
+</ul>
+<h3>5.2&nbsp;&nbsp;What does not work: distance at long range</h3>
+
+<p>Of the 239 m median position error, <b>237 m is distance along the runway</b>, and 74% of runways with more than 1 km error are beyond 4.5 km. Figure 5 shows the cause. Corner error <i>falls</i> with range (1.34 px near, 0.97 px far), but position error rises from 63 to 490 m. For a camera at distance <i>d</i> on a fixed glide slope, the runway's height in the image is roughly <i>h</i> &asymp; <i>f L</i> tan&gamma; / <i>d</i>. So &delta;<i>d</i>/<i>d</i> &asymp; &delta;<i>h</i>/<i>h</i>: a 1-px error on a runway 18 px tall moves the distance by about 5.5%, or 280 m at 5.1 km. This limit comes from the geometry, not the network. PnP on the <i>label</i> corners, which are stored as whole pixels, already gives 17 m near, 98 m mid and 206 m far. Our far-range error (490 m) is about 2.4&times; that floor, while YOLO's is 2.8&times;.</p>
+<figure><img src="fig_distance.png" alt="Position error grows with distance while corner error stays near 1 px">
+<figcaption><b>Figure 5.</b> By distance to the threshold (four renderers, n = 35,857). (a) Position error grows with range, even when the PnP input is the label corners themselves (grey). (b) Corner error stays near 1 px or improves, while the runway shrinks from 80 to 18 px tall.</figcaption></figure>
+<h3>5.3&nbsp;&nbsp;Types of failures</h3>
+<figure><img src="fig_failures.png" alt="Four failure examples">
+<figcaption><b>Figure 6.</b> Failure types. (a) Corners within 0.7 px still give a 1.3 km position error at 5.2 km. (b) Ours and YOLO agree on the visible runway but not with the label. (c) On the unseen renderer, a corner jumps to the apron pavement. (d) A faint runway on the unseen renderer: only the brighter near half is found.</figcaption></figure>
+<ul>
+<li><b>(a) Far, tiny runways.</b> This is the dominant failure, for the reason in 5.2. It affects every corner method, and the label corners as well.</li>
+<li><b>(b) Label and image disagree.</b> In 61% of our runways with error above 3 px, YOLO is <i>also</i> more than 3 px off, and the two predictions are within 2 px of each other. Two separately trained models agreeing suggests the label, not the networks, is off. Inspection of the worst cases shows label polygons that do not match the rendered runway (e.g. a misplaced corner, or a runway database that differs from the imagery). So part of the measured error is label noise, and it affects all models equally.</li>
+<li><b>(c) Look-alike pavement.</b> Aprons, taxiways and parallel runways have the same colour and texture as the runway. A heatmap peak can jump to them, especially on the unseen renderer. Of the Flight Simulator runways with error above 3 px, ResNet-50 and DINOv2 agree within 2 px on 79%, so these are hard images, not random noise.</li>
+<li><b>(d) Renderer shift.</b> On Flight Simulator, ResNet-50's corner error rises from 1.08 to 1.40 px. Its runways are darker, have stronger markings and are often low-contrast against terrain. The CNN learned the textures of the four training renderers: its backbone learning rate (10<sup>&minus;3</sup>) lets it adapt strongly to them. DINOv2's self-supervised features from 142 M varied images change little at a learning rate of 10<sup>&minus;5</sup>, so it loses less on a new style (1.10 &rarr; 1.29 px). The two backbones differ in fine-tuning rate as well as architecture, so this comparison is between two standard recipes, not architecture alone.</li>
+</ul>
+<p><b>Validation is not test.</b> DINOv2 had the lower validation corner error (1.02 vs 1.07 px), yet it is worse on test positions for the training renderers. Validation crops use jittered label boxes, while test crops use detector boxes. Also, a smaller corner error does not always mean a smaller position error: the direction of the error matters, and an error along the runway changes its apparent length. Model selection should therefore use a position-based validation metric.</p>
+
+<h2>6&nbsp;&nbsp;Limitations and future work</h2>
+<p><b>Limitations.</b> LARD V2 is synthetic and daytime only; real flight footage was not tested. Runways the detector misses (17&ndash;26% of test labels) are excluded for all models, so the results describe the corner step, not end-to-end detection. The released YOLO training configuration uses the LARD test images as its validation set, which may make its numbers slightly optimistic. Our split is clean. Each model was trained once (one seed, 6 epochs) on a laptop GPU. Labels themselves are noisy (5.3b). Flight Simulator train images were not used, by design.</p>
+<p><b>Future work.</b> (1) <i>Use time:</i> on a video, the distance changes smoothly. A Kalman filter on PnP outputs, or a network that sees several frames, should average out the per-frame distance error that dominates here. (2) <i>Train for position:</i> make PnP differentiable and penalise errors along the runway axis, which matter most for distance. (3) <i>More features:</i> threshold bars, aiming-point markings and approach lights give extra 3-D points with a known layout. (4) <i>Uncertainty:</i> the spread of each heatmap is a free confidence signal that could flag look-alike-pavement failures. (5) Test on real approach footage.</p>
+
+<h2>7&nbsp;&nbsp;Conclusion</h2>
+<p>Changing one step of the LARD pipeline (zoom in and predict a heatmap per corner) gives better corners than the released YOLOv8-Pose on every renderer and range, and with enough training data (46k crops) better positions too: 239 vs 311 m median on 35,857 unseen-airport runways. The remaining error is mostly distance and is set by how few pixels a distant runway covers, so further gains are more likely from geometry (two runways: 387 &rarr; 40 m) and time than from better single-frame corners. For a renderer never seen in training, the self-supervised transformer generalised better than the CNN.</p>
+
+<figure style="margin-top:6pt"><img src="fig_training.png" alt="Training and validation loss and validation corner error per epoch">
+<figcaption><b>Figure 7.</b> Training of the two full-data models: training and validation loss, and validation median corner error. The best checkpoints are epoch 6 (ResNet-50, 1.07 px) and epoch 4 (DINOv2, 1.02 px).</figcaption></figure>
+
+<h2>References</h2>
+<ol class="refs">
+<li>M. Ducoffe, M. Carrere, L. F&eacute;liers, A. Gauffriau, V. Mussot, C. Pagetti, T. Sammour. LARD &ndash; Landing Approach Runway Detection &ndash; Dataset for Vision Based Landing. arXiv:2304.09938, 2023.</li>
+<li>DEEL-AI. LARD V2 dataset. huggingface.co/datasets/DEEL-AI/LARD_V2.</li>
+<li>DEEL-AI. YOLO models for LARD V2 (YOLOv8-Pose weights and predictions). github.com/deel-ai-papers/Yolo_models_LARD_V2.</li>
+<li>G. Jocher, A. Chaurasia, J. Qiu. Ultralytics YOLOv8. github.com/ultralytics/ultralytics, 2023.</li>
+<li>K. He, X. Zhang, S. Ren, J. Sun. Deep residual learning for image recognition. CVPR, 2016.</li>
+<li>M. Oquab, T. Darcet, T. Moutakanni, et al. DINOv2: Learning robust visual features without supervision. TMLR, 2024.</li>
+<li>A. Dosovitskiy, L. Beyer, A. Kolesnikov, et al. An image is worth 16&times;16 words: Transformers for image recognition at scale. ICLR, 2021.</li>
+<li>B. Xiao, H. Wu, Y. Wei. Simple baselines for human pose estimation and tracking. ECCV, 2018.</li>
+<li>X. Sun, B. Xiao, F. Wei, S. Liang, Y. Wei. Integral human pose regression. ECCV, 2018.</li>
+<li>A. Newell, K. Yang, J. Deng. Stacked hourglass networks for human pose estimation. ECCV, 2016.</li>
+<li>T. Collins, A. Bartoli. Infinitesimal plane-based pose estimation. IJCV 109(3), 2014.</li>
+<li>I. Loshchilov, F. Hutter. Decoupled weight decay regularization. ICLR, 2019.</li>
+<li>L. N. Smith, N. Topin. Super-convergence: Very fast training of neural networks using large learning rates. SPIE AI/ML for Multi-Domain Operations, 2019.</li>
+<li>B. Efron, R. J. Tibshirani. An Introduction to the Bootstrap. Chapman &amp; Hall, 1993.</li>
+</ol>
+</body></html>

@@ -1,0 +1,17 @@
+{
+ "run": "full_resnet50",
+ "test": "full_xplane",
+ "n_images": 740,
+ "single_runway_median_m": 360.7,
+ "joint_median_m": 41.8,
+ "diff_ci95": [
+  -371.8,
+  -288.2
+ ],
+ "joint_better_pct": 91.9,
+ "wrong_runway": {
+  "n_images": 740,
+  "correct_pct": 98.6,
+  "median_true_lateral_gap_deg": 1.19
+ }
+}

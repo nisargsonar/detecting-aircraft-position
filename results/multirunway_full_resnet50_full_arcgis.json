@@ -1,0 +1,17 @@
+{
+ "run": "full_resnet50",
+ "test": "full_arcgis",
+ "n_images": 584,
+ "single_runway_median_m": 342.6,
+ "joint_median_m": 40.4,
+ "diff_ci95": [
+  -358.1,
+  -271.9
+ ],
+ "joint_better_pct": 92.8,
+ "wrong_runway": {
+  "n_images": 584,
+  "correct_pct": 96.2,
+  "median_true_lateral_gap_deg": 1.85
+ }
+}

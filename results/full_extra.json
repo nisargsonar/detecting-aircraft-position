@@ -1,0 +1,144 @@
+{
+ "dataset": {
+  "bingmaps": {
+   "train_images": 7983,
+   "val_images": 1032,
+   "train_airports": 78,
+   "val_airports": 10,
+   "test_images": 7544,
+   "test_label_rows": 9135,
+   "test_airports": 84,
+   "test_rows_with_box": 6797,
+   "test_in_odd_with_box": 6619
+  },
+  "xplane": {
+   "train_images": 12255,
+   "val_images": 1121,
+   "train_airports": 108,
+   "val_airports": 10,
+   "test_images": 12174,
+   "test_label_rows": 14020,
+   "test_airports": 115,
+   "test_rows_with_box": 11616,
+   "test_in_odd_with_box": 11299
+  },
+  "arcgis": {
+   "train_images": 9140,
+   "val_images": 1110,
+   "train_airports": 90,
+   "val_airports": 10,
+   "test_images": 9633,
+   "test_label_rows": 11526,
+   "test_airports": 98,
+   "test_rows_with_box": 8586,
+   "test_in_odd_with_box": 8368
+  },
+  "ges": {
+   "train_images": 10533,
+   "val_images": 1190,
+   "train_airports": 91,
+   "val_airports": 10,
+   "test_images": 11039,
+   "test_label_rows": 12791,
+   "test_airports": 99,
+   "test_rows_with_box": 9824,
+   "test_in_odd_with_box": 9571
+  },
+  "flsim": {
+   "test_images": 12324,
+   "test_label_rows": 14316,
+   "test_airports": 117,
+   "test_rows_with_box": 11600,
+   "test_in_odd_with_box": 11334
+  }
+ },
+ "by_distance_pooled4": {
+  "near <2.5 km": {
+   "n": 11061,
+   "median_len_px": 45.0,
+   "median_width_px": 46.0,
+   "median_along_km": 1.15,
+   "ours_pos": 62.9,
+   "yolo_pos": 89.8,
+   "true_corner_pos": 17.0,
+   "ours_dist": 62.4,
+   "ours_corner_px": 1.34,
+   "yolo_corner_px": 1.79,
+   "ours_vs_yolo_pos": {
+    "n": 11061,
+    "median_a": 62.93,
+    "median_b": 89.78,
+    "diff": -26.85,
+    "ci95": [
+     -29.75,
+     -23.69
+    ],
+    "a_better_pct": 60.9
+   }
+  },
+  "mid 2.5-4.5 km": {
+   "n": 12269,
+   "median_len_px": 24.0,
+   "median_width_px": 20.0,
+   "median_along_km": 3.28,
+   "ours_pos": 285.0,
+   "yolo_pos": 362.4,
+   "true_corner_pos": 98.4,
+   "ours_dist": 282.9,
+   "ours_corner_px": 1.02,
+   "yolo_corner_px": 1.32,
+   "ours_vs_yolo_pos": {
+    "n": 12269,
+    "median_a": 284.95,
+    "median_b": 362.44,
+    "diff": -77.48,
+    "ci95": [
+     -86.15,
+     -68.22
+    ],
+    "a_better_pct": 61.2
+   }
+  },
+  "far >4.5 km": {
+   "n": 12527,
+   "median_len_px": 18.0,
+   "median_width_px": 15.0,
+   "median_along_km": 5.09,
+   "ours_pos": 489.5,
+   "yolo_pos": 569.6,
+   "true_corner_pos": 205.8,
+   "ours_dist": 486.2,
+   "ours_corner_px": 0.97,
+   "yolo_corner_px": 1.24,
+   "ours_vs_yolo_pos": {
+    "n": 12527,
+    "median_a": 489.51,
+    "median_b": 569.65,
+    "diff": -80.14,
+    "ci95": [
+     -92.61,
+     -66.62
+    ],
+    "a_better_pct": 56.4
+   }
+  }
+ },
+ "pooled4_misc": {
+  "ours_pos_mean_m": 391.3,
+  "yolo_pos_mean_m": 486.8,
+  "ours_over_3px_pct": 5.4,
+  "yolo_over_3px_pct": 10.9,
+  "ours_over_10px_pct": 0.11,
+  "yolo_over_10px_pct": 0.12,
+  "worst5pct_share_of_pos_error": 23.1,
+  "far_share_of_over_1km": 74.1,
+  "pnp_fail_pct": 0.0
+ },
+ "two_runway_pooled4": {
+  "n_images": 2398,
+  "single_m": 387.2,
+  "joint_m": 40.2,
+  "joint_better_pct": 92.8,
+  "wrong_runway_correct_pct": 97.5
+ }
+}

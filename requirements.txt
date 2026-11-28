@@ -1,0 +1,9 @@
+# Tested with Python 3.9.6 on macOS (Apple M4, PyTorch MPS backend); CUDA or CPU also work.
+torch==2.8.0
+torchvision==0.23.0
+opencv-python-headless==5.0.0.93
+numpy==2.0.2
+pandas==2.3.3
+scipy==1.13.1
+matplotlib==3.9.4
+pillow==11.3.0

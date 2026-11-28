@@ -13,7 +13,8 @@ import cv2, numpy as np, pandas as pd
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, PROJ)
 from lard_geom import load_labels, runway_db, ecef, RunwayFrame, K  # noqa: E402
 
-SRC = {'bing_all': 'bingmaps', 'bing662': 'bingmaps', 'flsim': 'flsim', 'xplane': 'xplane'}
+SRC = {'bing_all': 'bingmaps', 'bing662': 'bingmaps', 'flsim': 'flsim', 'xplane': 'xplane',
+       'full_bing': 'bingmaps', 'full_xplane': 'xplane', 'full_arcgis': 'arcgis', 'full_ges': 'ges', 'full_flsim': 'flsim'}
 
 
 def cam_of(rv, tv):

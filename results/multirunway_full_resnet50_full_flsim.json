@@ -1,0 +1,17 @@
+{
+ "run": "full_resnet50",
+ "test": "full_flsim",
+ "n_images": 674,
+ "single_runway_median_m": 392.1,
+ "joint_median_m": 59.2,
+ "diff_ci95": [
+  -370.4,
+  -302.3
+ ],
+ "joint_better_pct": 90.4,
+ "wrong_runway": {
+  "n_images": 674,
+  "correct_pct": 97.8,
+  "median_true_lateral_gap_deg": 1.76
+ }
+}

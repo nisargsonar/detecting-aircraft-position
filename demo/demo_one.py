@@ -1,11 +1,12 @@
-"""Live demo on ONE Bing test image (unseen airport): crop -> 3 trained models -> corners -> PnP -> guidance.
+"""Live demo on ONE Bing test image (unseen airport): crop -> trained models -> corners -> PnP -> guidance.
 
     python3 demo/demo_one.py --pick near        # also: mid, far, random  (--seed N picks a different image)
 
-Prints true vs predicted distance / lateral / glide for YOLOv8-Pose, ResNet-50, DINOv2 and Run A,
-and saves + opens a figure: full image with the YOLO box, the crop with corners, Run A's heatmaps.
+Prints true vs predicted distance / lateral / glide for YOLOv8-Pose and the final full-data ResNet-50 and DINOv2
+(any model whose runs/<name>/best.pt is missing is skipped), and saves + opens a figure: full image with the YOLO box,
+the crop with corners, the ResNet-50 heatmaps. The test image is downloaded from Hugging Face if it is not on disk.
 """
-import argparse, json, os, subprocess, sys, warnings
+import argparse, json, os, subprocess, sys, urllib.request, warnings
 warnings.filterwarnings("ignore")
 import numpy as np, pandas as pd, torch
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
@@ -19,7 +20,8 @@ from corners.train import to_full  # noqa: E402
 from lard_geom import load_labels, DATA, RunwayFrame, corners_of  # noqa: E402
 import eval_yolov8pose as B  # noqa: E402
 
-RUNS = [('ResNet-50', 'resnet50_bing'), ('DINOv2', 'dinov2_bing'), ('Run A', 'runA')]
+RUNS = [('ResNet-50', 'full_resnet50'), ('DINOv2', 'full_dinov2')]          # final models (6 epochs, 46,283 crops)
+HF = 'https://huggingface.co/datasets/DEEL-AI/LARD_V2/resolve/main/'
 SEG = {'near': (0, 2.5), 'mid': (2.5, 4.5), 'far': (4.5, 99), 'random': (0, 99)}
 
 
@@ -34,12 +36,15 @@ def load_model(run, dev):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--pick', default='near', choices=list(SEG)); ap.add_argument('--seed', type=int, default=0)
     a = ap.parse_args()
-    ev = pd.read_csv(os.path.join(PROJ, 'runs', 'runA', 'eval_bing_all.csv'), dtype={'runway': str})
+    ev = pd.read_csv(os.path.join(PROJ, 'runs', 'full_resnet50', 'eval_full_bing.csv'), dtype={'runway': str})
     lo, hi = SEG[a.pick]
     ev = ev[(ev.odd == 'IN_ODD') & (ev.along_km >= lo) & (ev.along_km < hi)]
     pick = ev.sample(1, random_state=a.seed).iloc[0]
     lab = load_labels('bingmaps', 'test')
     row = lab[(lab.stem == pick.stem) & (lab.runway == pick.runway)].iloc[0].to_dict()
+    path = os.path.join(DATA, row['image'])
+    if not os.path.exists(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True); print('downloading', row['image']); urllib.request.urlretrieve(HF + row['image'], path)
     gt = corners_of(row); gb = (*gt.min(0), *gt.max(0))
     _, box, ykp = max(((B.iou(gb, b), b, kp) for s, b, kp in B.load_preds()[row['stem'] + '_BingMaps']), key=lambda x: x[0])
     ykp = np.asarray(ykp, float)
@@ -52,13 +57,15 @@ def main():
     results, heat = [('True (label)', gt, fr.gt)], None
     results.append(('YOLOv8-Pose', ykp, fr.solve(ykp)))
     for name, run in RUNS:
+        if not os.path.exists(os.path.join(PROJ, 'runs', run, 'best.pt')):
+            print(f'(skipping {name}: runs/{run}/best.pt not found)'); continue
         model, n_kp = load_model(run, dev)
         x, _, A, _ = RunwayCrops([row], boxes={0: box}, n_kp=n_kp)[0]
         with torch.no_grad():
             kp, prob = model(x[None].to(dev))
         pts = to_full(kp.cpu(), A[None])[0, :4].numpy().astype(float)
         results.append((name, pts, fr.solve(pts)))
-        if run == 'runA':
+        if run == 'full_resnet50':
             heat, crop, Acrop = prob[0, :4].sum(0).cpu().numpy(), x.numpy(), A.numpy()
 
     print(f"{'Model':<14}{'corner err px':>14}{'distance m':>12}{'lateral °':>11}{'glide °':>9}{'position err m':>16}")
@@ -77,11 +84,12 @@ def main():
     ax[0].imshow(img); ax[0].add_patch(plt.Rectangle((box[0], box[1]), box[2] - box[0], box[3] - box[1], fill=False, ec='orange', lw=2))
     ax[0].set_title(f"1. Camera image 1024², YOLO box ({pick.along_km:.1f} km out)")
     ax[1].imshow(rgb)
-    for (name, pts, _), c in zip([results[0], results[1], results[4]], ['white', 'orange', 'deepskyblue']):
+    if heat is None: sys.exit('no ResNet-50 checkpoint found: put it at runs/full_resnet50/best.pt (see README)')
+    for (name, pts, _), c in zip([results[0], results[1], results[2]], ['white', 'orange', 'deepskyblue']):
         q = to_crop(pts); q = np.vstack([q, q[:1]]); ax[1].plot(q[:, 0], q[:, 1], '-o', color=c, lw=2, ms=4, label=name)
-    ax[1].legend(loc='lower right', fontsize=10); ax[1].set_title('2. Crop 256², corners: true / YOLO / Run A')
+    ax[1].legend(loc='lower right', fontsize=10); ax[1].set_title('2. Crop 256², corners: true / YOLO / ours (ResNet-50)')
     ax[2].imshow(rgb); ax[2].imshow(cv2.resize(heat, (256, 256)), alpha=0.6, cmap='magma')
-    ax[2].set_title('3. Run A heatmaps (4 corners, summed)')
+    ax[2].set_title('3. ResNet-50 heatmaps (4 corners, summed)')
     for x_ in ax: x_.axis('off')
     os.makedirs(os.path.join(PROJ, 'demo', 'out'), exist_ok=True)
     out = os.path.join(PROJ, 'demo', 'out', f"demo_{a.pick}_{a.seed}.png")

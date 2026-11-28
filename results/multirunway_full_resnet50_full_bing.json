@@ -1,0 +1,17 @@
+{
+ "run": "full_resnet50",
+ "test": "full_bing",
+ "n_images": 500,
+ "single_runway_median_m": 382.7,
+ "joint_median_m": 34.8,
+ "diff_ci95": [
+  -400.4,
+  -316.3
+ ],
+ "joint_better_pct": 91.6,
+ "wrong_runway": {
+  "n_images": 500,
+  "correct_pct": 96.8,
+  "median_true_lateral_gap_deg": 1.92
+ }
+}

@@ -7,6 +7,9 @@ then turns those 4 pixels into the aircraft's position, and from that the three 
 **distance to the threshold, lateral angle, glide angle**. Trained and tested on the synthetic
 [LARD V2](https://huggingface.co/datasets/DEEL-AI/LARD_V2) dataset; test airports are never seen in training.
 
+**Final submission:** report [`report/final/report.pdf`](report/final/report.pdf) · results video
+[`demo/results_demo.mp4`](demo/results_demo.mp4) · trained models: CHECKPOINT_LINK
+
 ## Pipeline
 
 ```
@@ -19,16 +22,20 @@ camera image (1024²) → YOLO runway box → crop 1.6× the box, resize to 256�
 image, where the runway is often ~20 px. This project zooms into the runway first and predicts a heatmap per
 corner, so a corner can land between pixels. The runway box and the geometry are the same for both.
 
-![Demo: YOLO box, zoomed crop with true / YOLO / ours corners, heatmaps](demo/out/demo_near_0.png)
+![Demo: YOLO box, zoomed crop with true / YOLO / our corners, heatmaps](demo/out/demo_near_0.png)
+
+`python3 demo/demo_one.py --pick near` with the final models, on a Bing Maps test image from an airport never seen in
+training (KSTL 12L, 0.8 km out). Panel 1: YOLO's box (46 × 65 px). Panel 2: zoomed crop, white = true corners,
+orange = YOLO, blue = ours. Panel 3: our heatmaps, one bright spot per corner. Position error: YOLO 92 m,
+our ResNet-50 29 m, our DINOv2 4 m.
 
 ### Demo
 
 ![Demo: one command runs a test image through every model; the figure shows the YOLO box, the zoomed crop with true / YOLO / our corners, and our heatmaps; the table gives distance and angle errors](demo/pipeline_demo.gif)
 
-`python3 demo/demo_one.py --pick near` on a test image from an airport never seen in training. Panel 1: YOLO's box
-(the runway is ~33 × 29 px). Panel 2: zoomed crop, white = true corners, orange = YOLO, blue = ours. Panel 3: our
-heatmaps, one bright spot per corner. Table: true distance 1,906 m; YOLO's corners give 155 m position error, ours 19 m.
-Full-quality video: [`Recording of pipeline.mp4`](Recording%20of%20pipeline.mp4).
+Screen recording of the same demo with an earlier model (Run A) on another test image (KPBI 14): true distance 1,906 m;
+YOLO's corners give 155 m position error, ours 19 m. Full quality: [`Recording of pipeline.mp4`](Recording%20of%20pipeline.mp4).
+Results video (final models, ~70 s): [`demo/results_demo.mp4`](demo/results_demo.mp4).
 
 ## Results (whole LARD V2 test split, test airports never seen in training, medians)
 
@@ -77,41 +84,60 @@ Failure examples: [`report/figs/fig5_failure_cases.png`](report/figs/fig5_failur
 | Path | What it is |
 |---|---|
 | `lard_geom.py` | Geometry: runway databases, label loader, IPPE PnP with physical constraints, guidance angles and errors |
-| `corners/` | The corner model: `data.py` (crops, augmentation, 16-keypoint labels), `model.py` (ResNet-50 / DINOv2 + heatmap head, soft-argmax), `train.py`, `evaluate2.py`, `summarize.py`, `full_summary.py`, `val_breakdown.py` |
+| `corners/` | The corner model: `data.py` (crops, augmentation, 16-keypoint labels), `model.py` (ResNet-50 / DINOv2 + heatmap head, soft-argmax), `train.py`, `evaluate2.py`, `full_summary.py`, `full_extra.py`, `summarize.py`, `val_breakdown.py` |
 | `baselines/eval_yolov8pose.py` | Scores the released YOLOv8-Pose predictions on the full test set (n = 47,191 runways: 1.38 px, 308 m) |
 | `improvements/multirunway2.py` | Joint two-runway PnP and the wrong-runway check |
-| `demo/` | `demo_one.py` (one test image through every model, prints distance/angles, saves a figure), `show_label.py` |
-| `data/` | Download scripts and the airport-level train/val/test splits |
+| `demo/` | `demo_one.py` (one test image through the models, prints distance/angles, saves a figure), `make_results_video.py`, `results_demo.mp4`, `show_label.py` |
+| `data/` | `get_metadata.py`, image download scripts, airport-level splits (`split_full.json`) |
 | `runs/` | Training histories, logs and per-runway evaluation CSVs for every model |
 | `results/` | `results.json`, `MORNING_REPORT.md`, multi-runway results |
-| `report/` | Figure scripts, figures, and a results web page |
+| `report/` | `final/report.pdf` (final report) and its HTML source and figures; `final_charts.py`, `final_images.py` (figure scripts); earlier figures and web page |
 
-## Not included in this repository
-- **Dataset images and metadata:** download LARD V2 from [Hugging Face](https://huggingface.co/datasets/DEEL-AI/LARD_V2).
-  The per-renderer metadata CSVs go in `data/` as `m_<renderer>_<split>.csv`; `data/download_subset.py` and
-  `data/download_more.py` fetch the images used here.
-- **Runway databases:** clone [deel-ai/LARD](https://github.com/deel-ai/LARD) next to this folder (`../LARD/data/runways_db_V2_*.json`).
-- **YOLOv8-Pose predictions:** `yolov8pose_IN_ODD_predictions.json` from
-  [deel-ai-papers/Yolo_models_LARD_V2](https://github.com/deel-ai-papers/Yolo_models_LARD_V2) (AGPL-3.0), placed in `baselines/`.
-- **Trained checkpoints** (93–389 MB each, over GitHub's file limit).
+## Setup
+
+Python 3.9+ (tested with 3.9.6 on an Apple M4 laptop, PyTorch MPS; CUDA or CPU also work).
+
+```bash
+git clone https://github.com/nisargsonar/detecting-aircraft-position.git && cd detecting-aircraft-position
+pip install -r requirements.txt
+python3 data/get_metadata.py                                  # LARD V2 label CSVs (~42 MB) -> data/m_*.csv
+git clone -b LARD_V2 https://github.com/deel-ai/LARD ../LARD   # runway databases: ../LARD/data/runways_db_V2_*.json
+curl -L -o baselines/yolov8pose_IN_ODD_predictions.json \
+  https://github.com/deel-ai-papers/Yolo_models_LARD_V2/raw/main/yolo_v8_models/yolov8pose_IN_ODD_predictions.json
+```
+The YOLOv8-Pose predictions are the LARD authors' released detector output (AGPL-3.0). Every model here uses its boxes.
+
+**Trained models** (too large for GitHub): CHECKPOINT_LINK. Put them at
+`runs/full_resnet50/best.pt` (ResNet-50, 130 MB) and `runs/full_dinov2/best.pt` (DINOv2 ViT-S/14, 93 MB).
+DINOv2's architecture code is fetched once from `torch.hub` (`facebookresearch/dinov2`).
 
 ## Run
+
+**Quick demo** (needs only the setup above; the one test image is downloaded automatically):
 ```bash
-python3 data/download_subset.py && python3 data/download_more.py
-python3 baselines/eval_yolov8pose.py
-python3 -m corners.train --epochs 10                                         # ResNet-50, Bing subset
-python3 -m corners.train --backbone dinov2_vits14 --out dinov2_bing --epochs 10
-python3 -m corners.train --n-kp 16 --data bing_xplane --out runA --epochs 10  # Run A
-python3 data/download_full.py                                                # whole train/test split
-python3 -m corners.train --data full4 --out full_resnet50 --epochs 6          # final models
-python3 -m corners.train --data full4 --backbone dinov2_vits14 --out full_dinov2 --epochs 6
-python3 -m corners.evaluate2 --run full_resnet50 --test full_bing            # also full_xplane/arcgis/ges/flsim
-python3 -m corners.evaluate2 --run runA --test bing_all                      # also: --test flsim, bing662
-python3 improvements/multirunway2.py --run runA --test bing_all
-python3 -m corners.summarize && python3 report/morning_report.py && python3 -m corners.full_summary
-python3 demo/demo_one.py --pick near                                         # needs the checkpoints
+python3 demo/demo_one.py --pick near        # also: mid, far, random;  --seed N picks another runway
 ```
-Trained on an Apple M4 laptop (PyTorch, MPS): ~4–5 min per epoch for 4,599 crops, ~14 min for Run A's 15,925, ~43 min (ResNet-50) / ~45 min (DINOv2) for the full 46,283.
+It prints true vs predicted distance, lateral angle and glide angle for YOLOv8-Pose, ResNet-50 and DINOv2, and saves
+a figure to `demo/out/`.
+
+**Reproduce the results** (downloads ~97k images, ~3 h; training ~4.5 h per model on a laptop GPU):
+```bash
+python3 data/download_full.py                                                 # whole train/val/test split
+python3 baselines/eval_yolov8pose.py                                          # YOLOv8-Pose on the full test set
+python3 -m corners.train --data full4 --out full_resnet50 --epochs 6          # ResNet-50
+python3 -m corners.train --data full4 --backbone dinov2_vits14 --out full_dinov2 --epochs 6
+for t in full_bing full_xplane full_arcgis full_ges full_flsim; do
+  python3 -m corners.evaluate2 --run full_resnet50 --test $t                 # per-runway CSVs in runs/<run>/
+  python3 -m corners.evaluate2 --run full_dinov2 --test $t
+  python3 improvements/multirunway2.py --run full_resnet50 --test $t          # two runways + wrong-runway check
+done
+python3 -m corners.full_summary && python3 -m corners.full_extra              # results/FULL_RESULTS.md, *.json
+python3 report/final_charts.py && python3 report/final_images.py               # report figures
+python3 demo/make_results_video.py                                            # results video
+```
+Training checkpoints every epoch and resumes from `runs/<run>/last.pt` if interrupted. Earlier, smaller experiments
+(Bing subset, Run A, 16 edge keypoints) use `data/download_subset.py`, `data/download_more.py`,
+`--data bing_subset|bing_xplane` and `--n-kp 16`; their results are in `results/MORNING_REPORT.md`.
 
 **DINOv2 on Python 3.9:** the `facebookresearch/dinov2` hub code uses `float | None` annotations (Python ≥ 3.10).
 Here the cached copy in `~/.cache/torch/hub/facebookresearch_dinov2_main` was patched with

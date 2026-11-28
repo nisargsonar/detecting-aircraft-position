@@ -1,0 +1,17 @@
+{
+ "run": "full_resnet50",
+ "test": "full_ges",
+ "n_images": 574,
+ "single_runway_median_m": 452.1,
+ "joint_median_m": 43.2,
+ "diff_ci95": [
+  -453.1,
+  -365.4
+ ],
+ "joint_better_pct": 95.1,
+ "wrong_runway": {
+  "n_images": 574,
+  "correct_pct": 97.9,
+  "median_true_lateral_gap_deg": 1.17
+ }
+}
