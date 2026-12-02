@@ -8,7 +8,7 @@ then turns those 4 pixels into the aircraft's position, and from that the three 
 [LARD V2](https://huggingface.co/datasets/DEEL-AI/LARD_V2) dataset; test airports are never seen in training.
 
 **Final submission:** report [`report/final/report.pdf`](report/final/report.pdf) · results video
-[`demo/results_demo.mp4`](demo/results_demo.mp4) · trained models: Google Drive link (being added)
+[`demo/results_demo.mp4`](demo/results_demo.mp4) · trained models: [Google Drive](https://drive.google.com/drive/folders/1rTWWIUEUUxqap6H93_AsTgujQMhEOKuC?usp=sharing)
 
 ## Pipeline
 
@@ -107,8 +107,10 @@ curl -L -o baselines/yolov8pose_IN_ODD_predictions.json \
 ```
 The YOLOv8-Pose predictions are the LARD authors' released detector output (AGPL-3.0). Every model here uses its boxes.
 
-**Trained models** (too large for GitHub): Google Drive link (being added). Put them at
-`runs/full_resnet50/best.pt` (ResNet-50, 130 MB) and `runs/full_dinov2/best.pt` (DINOv2 ViT-S/14, 93 MB).
+**Trained models** (too large for GitHub): [Google Drive folder](https://drive.google.com/drive/folders/1rTWWIUEUUxqap6H93_AsTgujQMhEOKuC?usp=sharing). Download the folders
+`full_resnet50/` and `full_dinov2/` into `runs/`, so the demo finds `runs/full_resnet50/best.pt` (ResNet-50, 130 MB) and
+`runs/full_dinov2/best.pt` (DINOv2 ViT-S/14, 93 MB). Only `best.pt` is needed to run the models; `last.pt` is the
+resumable training state (weights + optimizer), and `history.json` has the per-epoch losses.
 DINOv2's architecture code is fetched once from `torch.hub` (`facebookresearch/dinov2`).
 
 ## Run
