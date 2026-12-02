@@ -141,9 +141,9 @@ Training checkpoints every epoch and resumes from `runs/<run>/last.pt` if interr
 (Bing subset, Run A, 16 edge keypoints) use `data/download_subset.py`, `data/download_more.py`,
 `--data bing_subset|bing_xplane` and `--n-kp 16`; their results are in `results/MORNING_REPORT.md`.
 
-**DINOv2 on Python 3.9:** the `facebookresearch/dinov2` hub code uses `float | None` annotations (Python ≥ 3.10).
-Here the cached copy in `~/.cache/torch/hub/facebookresearch_dinov2_main` was patched with
-`from __future__ import annotations` (annotation-only change). Python ≥ 3.10 needs no patch.
+**DINOv2 on Python 3.9:** the `facebookresearch/dinov2` hub code uses `float | None` annotations (Python >= 3.10).
+On Python 3.9, `corners/model.py` adds `from __future__ import annotations` to the downloaded hub code automatically
+(annotation-only change) and loads it again. Python >= 3.10 needs nothing.
 
 ## Dataset quirks handled in `lard_geom.load_labels`
 - Runway names must be read as strings (`05`, not `5`), or ~7% of labels miss the runway database.

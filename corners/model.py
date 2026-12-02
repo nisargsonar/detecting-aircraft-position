@@ -1,4 +1,5 @@
 """ResNet-50 backbone + deconvolution head -> 4 corner heatmaps -> soft-argmax (x, y)."""
+import os, sys
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -7,12 +8,40 @@ import torchvision
 from .data import STRIDE
 
 
+def _future_annotations(repo):
+    """Python 3.9: the DINOv2 hub code uses `float | None` annotations (Python >= 3.10). Adding
+    `from __future__ import annotations` to each file stops them being evaluated (annotation-only change)."""
+    import ast, glob
+    for p in glob.glob(os.path.join(repo, '**', '*.py'), recursive=True):
+        src = open(p, encoding='utf-8').read()
+        if 'from __future__ import annotations' in src:
+            continue
+        body = ast.parse(src).body
+        at = body[0].end_lineno if body and isinstance(body[0], ast.Expr) and isinstance(getattr(body[0], 'value', None), ast.Constant) \
+            and isinstance(body[0].value.value, str) else 0                  # after the module docstring, if any
+        lines = src.splitlines(keepends=True)
+        open(p, 'w', encoding='utf-8').write(''.join(lines[:at]) + 'from __future__ import annotations\n' + ''.join(lines[at:]))
+
+
+def load_dinov2(pretrained):
+    try:
+        return torch.hub.load('facebookresearch/dinov2', 'dinov2_vits14', pretrained=pretrained, verbose=False)
+    except TypeError:
+        if sys.version_info >= (3, 10):
+            raise
+    repo = os.path.join(torch.hub.get_dir(), 'facebookresearch_dinov2_main')       # downloaded by the attempt above
+    _future_annotations(repo)
+    for m in [m for m in sys.modules if m == 'dinov2' or m.startswith('dinov2.') or m == 'hubconf']:
+        del sys.modules[m]
+    return torch.hub.load(repo, 'dinov2_vits14', source='local', pretrained=pretrained, verbose=False)
+
+
 class DinoBackbone(nn.Module):
     """DINOv2 ViT-S/14 patch features as a feature map: 256 crop -> resized to 252 -> 18 x 18 x 384."""
 
     def __init__(self, pretrained=True):
         super().__init__()
-        self.vit = torch.hub.load('facebookresearch/dinov2', 'dinov2_vits14', pretrained=pretrained, verbose=False)
+        self.vit = load_dinov2(pretrained)
 
     def forward(self, x):
         x = F.interpolate(x, size=(252, 252), mode='bilinear', align_corners=False)
